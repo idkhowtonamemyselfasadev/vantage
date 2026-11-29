@@ -67,6 +67,16 @@ public final class Updater {
     /** Test hook: pretend this release is the pending one (the update window shows it). */
     public static void testPending(Release r) { newer = r; }
 
+    private static volatile boolean staged;
+
+    /** True once the new build is downloaded and only waits for this game to close: there is nothing left to press Update for. */
+    public static boolean staged() {
+        return staged;
+    }
+
+    /** Test hook. */
+    public static void testStaged(boolean on) { staged = on; }
+
     public static String state() {
         return statusLine();
     }
@@ -278,6 +288,7 @@ public final class Updater {
                     return null;
                 }
                 state = HELD;
+                staged = true;
                 Vantage.LOG.info("Update already downloaded and waiting for the game to close ({})", held.getClass().getSimpleName());
                 return null;
             }
@@ -301,6 +312,7 @@ public final class Updater {
     /** Leftovers of an earlier update (the Windows helper runs from the .new file and cannot delete it) go once nothing holds them. */
     public static void cleanStale(Path jar) {
         Path fresh = jar.resolveSibling(jar.getFileName() + ".new");
+        staged = false;
         try { Files.deleteIfExists(fresh); Files.deleteIfExists(sidecar(fresh)); Files.deleteIfExists(waitingNote()); } catch (IOException ignored) {}
     }
 
@@ -404,11 +416,13 @@ public final class Updater {
             Process helper = pb.start();
             helper.getOutputStream().close();
             Files.deleteIfExists(waitingNote());
+            staged = true;
             return CLOSE_AND_START;
         }
         if (verifiedFresh(fresh)) {
             Files.createDirectories(stateDir());
             Files.writeString(waitingNote(), fresh.getFileName() + "\n");
+            staged = true;
             Files.deleteIfExists(marker()); // nothing was swapped, so no launch has to prove itself yet: the swap arms it again
             Vantage.LOG.warn("The jar is in use and the java binary is unknown: the downloaded update waits for the next launch");
         } else {

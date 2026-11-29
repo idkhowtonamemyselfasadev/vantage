@@ -40,9 +40,14 @@ public class UpdateScreen extends Screen {
         String line1 = r != null ? "A newer build of " + Vantage.NAME + " is on GitHub (" + Updater.state() + ")." : Updater.state();
         if (r != null && !r.verifiable()) line1 = "A newer build is on GitHub, but it has no checksum (SHA-256), so Vantage cannot check it.";
         String line2 = r == null ? "" : !r.verifiable() ? "It does not install unchecked builds, so nothing was downloaded." : "It is checked against the release's SHA-256, then runs from the next launch (your old jar is kept).";
+        boolean staged = Updater.staged() && !Updater.busy();
+        if (staged) {
+            line1 = "The new version of " + Vantage.NAME + " is already downloaded.";
+            line2 = "Close the game, then start it again to use it.";
+        }
         Ui.text(g, Ui.fit(line1, W - 40, 0.9f), x + 22, y + 52, Ui.SUB, 0.9f, false);
         if (!line2.isEmpty()) Ui.text(g, Ui.fit(line2, W - 40, 0.9f), x + 22, y + 66, Ui.FAINT, 0.9f, false);
-        boolean done = (r == null || !r.verifiable()) && !Updater.busy();
+        boolean done = done();
         bx = x + W - 22 - bw;
         by = y + H - 22 - bh;
         if (done) {
@@ -52,6 +57,12 @@ public class UpdateScreen extends Screen {
             button(g, "Later", bx - bw - 10, by, fx, fy, false);
         }
         Ui.end(g);
+    }
+
+    /** Nothing left to fetch (no build, one that cannot be checked, or already downloaded): the only button is OK. */
+    private static boolean done() {
+        Updater.Release r = Updater.pending();
+        return !Updater.busy() && (Updater.staged() || r == null || !r.verifiable());
     }
 
     private void button(GuiGraphics g, String label, float x, float y, float fx, float fy, boolean primary) {
@@ -68,7 +79,7 @@ public class UpdateScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
         float s = Ui.scale(), fx = (float) e.x() / s, fy = (float) e.y() / s;
-        boolean done = (Updater.pending() == null || !Updater.pending().verifiable()) && !Updater.busy();
+        boolean done = done();
         if (in(fx, fy, bx, by)) {
             if (done) onClose();
             else if (!Updater.busy()) Updater.update();
