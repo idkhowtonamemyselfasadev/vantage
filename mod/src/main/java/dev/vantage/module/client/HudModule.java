@@ -17,6 +17,8 @@ import dev.vantage.setting.NumberSetting;
 import dev.vantage.setting.Setting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 
 /** Name, coordinates (with the other dimension's), facing and FPS. */
 public class HudModule extends Module {
@@ -29,6 +31,7 @@ public class HudModule extends Module {
     public final BoolSetting otherDim = add(new BoolSetting("Nether coords", "Matching overworld/nether position", true));
     public final BoolSetting facing = add(new BoolSetting("Facing", "Direction you look", true));
     public final BoolSetting fps = add(new BoolSetting("FPS", "Frames per second", true));
+    public final BoolSetting armor = add(new BoolSetting("Armor", "Your worn armour with the durability left", false));
     public final NumberSetting uiSize = add(new NumberSetting("Panel size", "Size of the panels, cards and the menu", 1, 0.6, 1.6, 0.05));
 
     public HudModule() {
@@ -36,7 +39,44 @@ public class HudModule extends Module {
         onByDefault();
         HudElements.declare("coords", "Coords", "Bottom Right", HudModule.class);
         HudElements.declare("watermark", "Watermark", "Top Left", HudModule.class);
+        // only your own worn pieces, only shown: nothing is equipped, moved or clicked
+        hudPanel("armor", "Armor", "Bottom Left")
+                .when(() -> armor.on() && mc.player != null && (wearsArmor() || Hud.editing()))
+                .size(wh -> {
+                    wh[0] = ARMOR_SLOTS.length * ARMOR_CELL + 8;
+                    wh[1] = 36;
+                })
+                .draw(this::drawArmor);
         Ui.panelSize = uiSize.f();
+    }
+
+    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private static final int ARMOR_CELL = 24;
+    /** For the rig: what the armour panel drew in its last frame, per slot "item left" ("-" for an empty slot), and how many frames it drew. */
+    public static final String[] lastArmor = {"-", "-", "-", "-"};
+    public static int armorFrames;
+
+    private boolean wearsArmor() {
+        for (EquipmentSlot s : ARMOR_SLOTS) if (!mc.player.getItemBySlot(s).isEmpty()) return true;
+        return false;
+    }
+
+    private void drawArmor(GuiGraphics g, float x, float y, float w, float h) {
+        Ui.panel(g, x, y, w, h);
+        armorFrames++;
+        for (int i = 0; i < ARMOR_SLOTS.length; i++) {
+            ItemStack st = mc.player.getItemBySlot(ARMOR_SLOTS[i]);
+            if (st.isEmpty()) { lastArmor[i] = "-"; continue; } // the empty slot stays a gap
+            int cx = (int) x + 4 + i * ARMOR_CELL;
+            g.renderItem(st, cx + 4, (int) y + 5);
+            g.renderItemDecorations(mc.font, st, cx + 4, (int) y + 5);
+            String left = st.isDamageableItem() ? String.valueOf(st.getMaxDamage() - st.getDamageValue()) : "";
+            lastArmor[i] = st.getItem() + " " + left;
+            if (!left.isEmpty()) {
+                int color = st.getDamageValue() * 5 >= st.getMaxDamage() * 4 ? Ui.RED : Ui.TEXT; // red: a fifth or less left
+                Ui.text(g, left, cx + (ARMOR_CELL - Ui.width(left, 0.9f, false)) / 2f, y + 24, color, 0.9f, false);
+            }
+        }
     }
 
     @Override
