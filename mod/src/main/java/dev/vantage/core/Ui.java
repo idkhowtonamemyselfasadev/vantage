@@ -182,8 +182,20 @@ public final class Ui {
     private static final java.util.Map<String, String> FIT = new java.util.HashMap<>();
     private static final int CACHE_MAX = 6000;
 
+    /** Set once the bundled fonts could not be measured (a resource pack, another mod or the graphics setup changed glyph rendering, for
+     *  example "Glyph bitmap of size 28x28 does not match image of size 28x29"). From then on all text uses the game's own font, so the
+     *  terms screen and the menu stay usable instead of crashing the game at every start. */
+    private static volatile boolean fontFailed;
+    /** Dev/check switch (-Dvantage.testFontFail=true): the first width measurement throws, to run the fallback the way a broken font would. */
+    private static final boolean TEST_FONT_FAIL = Boolean.getBoolean("vantage.testFontFail");
+
+    private static Component plain(String s) {
+        return Component.literal(s);
+    }
+
     /** The fixed-raster component, for text drawn outside the kit (world labels), where the screen density is unknown. */
     private static Component c(String s, boolean bold) {
+        if (fontFailed) return plain(s);
         var m = bold ? COMP_BOLD : COMP;
         Component c = m.get(s);
         if (c == null) {
@@ -194,6 +206,7 @@ public final class Ui {
     }
 
     private static Component c(String s, int family, int step) {
+        if (fontFailed) return plain(s);
         var m = COMPS[family][step];
         if (m == null) m = COMPS[family][step] = new java.util.HashMap<>();
         Component c = m.get(s);
@@ -212,7 +225,18 @@ public final class Ui {
         Float w = m.get(s);
         if (w == null) {
             if (m.size() > CACHE_MAX) m.clear();
-            m.put(s, w = (float) mc().font.width(c(s, family, step)));
+            float measured;
+            try {
+                if (TEST_FONT_FAIL && !fontFailed) throw new IllegalStateException("test: font failure");
+                measured = (float) mc().font.width(c(s, family, step));
+            } catch (RuntimeException | LinkageError e) {
+                if (fontFailed) throw e; // the game's own font fails too: not ours to hide
+                fontFailed = true;
+                dropTextCaches();
+                org.slf4j.LoggerFactory.getLogger("Vantage").warn("Vantage: bundled font could not be measured ({}); using the game font", e.toString());
+                return rawWidth(s, family, step);
+            }
+            m.put(s, w = measured);
         }
         return w;
     }
