@@ -64,6 +64,19 @@ java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+// The combat rig (src/gametest): a second mod that plays the combat modules in a real singleplayer world. It is never part of the jar.
+// `./gradlew runClientGameTest` runs it (without a screen: `xvfb-run -a ./gradlew runClientGameTest`); pictures go to build/run/clientGameTest/screenshots.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'vantage-combat-rig'
+        enableGameTests = false
+        enableClientGameTests = true
+    }
+}
+// vantage.ui marks a rig launch: no terms question, no Presence
+loom.runs.matching { it.name == 'clientGameTest' }.configureEach { vmArgs '-Dvantage.ui=true' }
+
 // Formatting rules that a machine can check (STYLE.md has the rest). Lines are not re-wrapped: see DECISIONS.md.
 // `./gradlew spotlessApply` fixes what it can; `check` (and so `build`) fails when a file breaks a rule.
 spotless {

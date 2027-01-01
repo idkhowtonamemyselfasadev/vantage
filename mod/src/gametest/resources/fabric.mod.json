@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "vantage-combat-rig",
+  "version": "1.0.0",
+  "name": "Vantage combat rig",
+  "description": "Plays the combat modules in a real world and checks what they do.",
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["dev.vantage.rig.CombatRig"]
+  },
+  "depends": {
+    "vantage": "*",
+    "fabric-api": "*"
+  }
+}

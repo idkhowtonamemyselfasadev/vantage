@@ -197,6 +197,11 @@ public final class Modules {
         add(new dev.vantage.module.donut.Macro());
         dev.vantage.module.donut.VoidRescue voidRescue = new dev.vantage.module.donut.VoidRescue();
         add(voidRescue);
+        add(new dev.vantage.module.combat.KillAura());
+        add(new dev.vantage.module.combat.AutoTotem());
+        add(new dev.vantage.module.combat.AttackCooldown());
+        add(new dev.vantage.module.combat.HitReach());
+        add(new dev.vantage.module.combat.TotemCounter());
         add(new ClickGuiModule());
         add(new HudModule());
         add(new dev.vantage.module.client.Relog());

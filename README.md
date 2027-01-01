@@ -31,7 +31,12 @@ the libraries).
 The jar is `mod/build/libs/vantage-1.0.42.jar` (not the `-sources` jar). `build` also runs the unit tests and the
 formatting check. Every compiler warning is an error.
 
-The in-game check and capture rigs (a second mod, `vantage-rig`, in the original tree under `src/rig`) and their helper
+The combat modules have an in-game check of their own in `src/gametest`. It opens a real world, plays them and fails when
+one does something else than it should. It is not part of the jar. On a machine without a screen, put `xvfb-run -a` in front:
+
+    ./gradlew runClientGameTest
+
+The other in-game check and capture rigs (a second mod, `vantage-rig`, in the original tree under `src/rig`) and their helper
 scripts are not part of this repository. Compared with the tree the release was built from, `mod/build.gradle` has the
 rig source set and the rig jar tasks taken out. The `-P...` launch options at its end are left over and do nothing
 useful here. Some comments and test hooks in the source still mention the rig classes.
