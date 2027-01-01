@@ -59,6 +59,7 @@ class StoreLoadWaitTest {
     void releaseTheWriter() {
         hold.countDown();
         caller.shutdownNow();
+        assertTrue(Stores.awaitWriter()); // a save that was still queued must be done before JUnit deletes the folder it writes to
     }
 
     private <T> T onAnotherThread(java.util.concurrent.Callable<T> call) throws Exception {
