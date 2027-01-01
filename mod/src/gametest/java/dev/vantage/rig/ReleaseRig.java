@@ -239,7 +239,7 @@ public class ReleaseRig implements FabricClientGameTest {
         game.runOnClient(mc -> { ClickGui.show(Category.CLIENT); mc.setScreen(new ClickGui()); });
         game.waitTicks(25);
         float[] at = game.computeOnClient(mc -> ((ClickGui) mc.screen).spot(Modules.get(FrameBudget.class)));
-        double scale = game.computeOnClient(mc -> (double) mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth());
+        double scale = game.computeOnClient(mc -> (double) dev.vantage.core.Ui.scale() * mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth());
         game.getInput().setCursorPos(at[0] * scale, at[1] * scale);
         game.waitTicks(25);
         check(game.computeOnClient(mc -> Modules.get(FrameBudget.class).description.equals(((ClickGui) mc.screen).shownTip())), "the whole description of Frame Budget comes up");

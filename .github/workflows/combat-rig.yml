@@ -64,22 +64,3 @@ jobs:
             mod/build/run/${{ matrix.run }}/screenshots/**
             mod/build/run/${{ matrix.run }}/logs/**
             mod/build/run/${{ matrix.run }}/crash-reports/**
-  same-as-release:
-    runs-on: ubuntu-24.04
-    defaults: {run: {working-directory: .}}
-    steps:
-      - uses: actions/checkout@v4
-        with: {ref: f94177520fd8709aa974b9f375a01c76ba8d89f7, path: old}
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '21'}
-      - name: TEMP is the public source the whole release
-        env: {GH_TOKEN: '${{ github.token }}'}
-        run: |
-          mkdir rel && gh release download v1.0.42 -R ${{ github.repository }} -p '*.jar' -O rel.jar && (cd rel && unzip -qo ../rel.jar)
-          val() { javap -constants -p -cp rel "$1" | sed -n "s/.* $2 = \"\(.*\)\";/\1/p"; }
-          P=$(val dev.vantage.core.Presence DEFAULT_URL); D=$(val dev.vantage.gui.VantageTitleScreen DONUT_IP)
-          echo "::add-mask::$P"; echo "::add-mask::$D"; [ -n "$P" ] && [ -n "$D" ]
-          sed -i "s|https://presence.example.invalid/presence|$P|" old/mod/src/main/java/dev/vantage/core/Presence.java
-          sed -i "s|donut.example.invalid|$D|" old/mod/src/main/java/dev/vantage/gui/VantageTitleScreen.java
-          (cd old/mod && ./gradlew remapJar -q); mkdir new && (cd new && unzip -qo ../old/mod/build/libs/vantage-1.0.42.jar)
-          diff -rq rel new || true; echo COMPARED $(find new -name '*.class' | wc -l) classes
