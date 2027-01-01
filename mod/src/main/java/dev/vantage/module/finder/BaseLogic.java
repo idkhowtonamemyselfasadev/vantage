@@ -61,7 +61,7 @@ public final class BaseLogic {
     public static final Kind SHULKERS = new Kind("shulker boxes", 0.40, "only a player puts them here");
 
     /**
-     * Scoring v2 (beta), rule 1b: amethyst, kelp, dripstone and vines give one reason ("only grows while a player keeps it loaded"), so
+     * Scoring v2, rule 1b: amethyst, kelp, dripstone and vines give one reason ("only grows while a player keeps it loaded"), so
      * they are ONE clue family: it counts as one kind and contributes its strongest member plus FAMILY_BONUS per further member, never
      * more than FAMILY_CAP (a hair above the best single growth clue, 0.30, and well under a built-block clue, 0.45).
      */

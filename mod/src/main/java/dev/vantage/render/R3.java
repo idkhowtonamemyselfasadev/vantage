@@ -185,7 +185,7 @@ public final class R3 {
             this(pos, text, color, scale, owner, 0);
         }
     }
-    /** A small box held back for Declutter (beta): its outline and/or fill, who drew it and what kind of thing it marks. */
+    /** A small box held back for Declutter: its outline and/or fill, who drew it and what kind of thing it marks. */
     private record SBox(AABB b, int lineColor, float width, int fillColor, boolean xray, dev.vantage.core.Module owner, String kind) {}
     private final List<SBox> sboxes = new ArrayList<>();
     private final java.util.Map<AABB, int[]> pendingFill = new java.util.HashMap<>();
@@ -883,7 +883,7 @@ public final class R3 {
     }
 
 
-    // ---- Declutter (beta): group outlines, box cap -----------------------------------------------------------------------
+    // ---- Declutter: group outlines, box cap -----------------------------------------------------------------------
 
     /** Rig stats of the last flush: small boxes seen, boxes + groups drawn, groups, folded into "+N more", member labels replaced, labels hidden. */
     public static long flushes;

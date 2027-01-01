@@ -70,6 +70,13 @@ public final class Config {
         return changes;
     }
 
+    private static boolean firstStart;
+
+    /** True when this start found no settings file at all, not even a damaged one: a new install. */
+    public static boolean firstStart() {
+        return firstStart;
+    }
+
     public static void tick() {
         if (dirty && System.currentTimeMillis() - lastSave > 1000) save();
     }
@@ -90,6 +97,7 @@ public final class Config {
             } else if (read.fromBackup()) {
                 problem("the settings file was missing, so the backup copy was loaded.");
             }
+            firstStart = !read.ok() && !read.damaged();
             if (!read.ok()) {
                 // first start (or nothing usable on disk): every module starts the way it declares
                 for (Module m : Modules.everything()) if (m.startsOn() && !m.locked()) m.loadEnabled(true);
@@ -196,7 +204,7 @@ public final class Config {
     }
 
     /**
-     * Beta: Sound Detector used to be a row of its own and is a Base Finder scanner now. The first time a config without part state meets it
+     * Sound Detector used to be a row of its own and is a Base Finder scanner now. The first time a config without part state meets it
      * (no "(by hand)" key saved yet), its old switch decides: was on with Base Finder on = starts with Base Finder, was on with Base Finder
      * off = runs by hand, was off = off. After that the part state is the truth.
      */
@@ -240,7 +248,7 @@ public final class Config {
                     continue;
                 }
                 JsonObject o = new JsonObject();
-                o.addProperty("enabled", m.keepsStandalone ? m.standaloneEnabled : Panic.persisted(m)); // beta part with a standalone past: its old switch is kept as it was
+                o.addProperty("enabled", m.keepsStandalone ? m.standaloneEnabled : Panic.persisted(m)); // a part with a standalone past: its old switch is kept as it was
                 o.addProperty("bind", m.bind);
                 JsonObject s = new JsonObject();
                 for (Setting<?> st : m.settings) {

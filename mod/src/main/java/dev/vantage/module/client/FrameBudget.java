@@ -13,7 +13,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Beta. Shows what each module costs (ms per frame, a column in the Active tab), sets the number of the chunk scans' time budget
+ * Shows what each module costs (ms per frame, a column in the Active tab), sets the number of the chunk scans' time budget
  * (the budget itself is on for everyone, 2 ms per tick; while this module is on it uses the setting here) and, when the frame
  * rate is under a target, names the heaviest module on the HUD.
  */
@@ -31,7 +31,6 @@ public class FrameBudget extends Module {
 
     public FrameBudget() {
         super("Frame Budget", "Which module costs what (ms per frame in the Active tab), a time budget for the finders' chunk scans, and a hint naming the heaviest module when the frame rate is low", Category.CLIENT);
-        beta();
     }
 
     @Override

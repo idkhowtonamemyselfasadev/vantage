@@ -14,7 +14,7 @@ import dev.vantage.setting.ModeSetting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** Beta: a list of what the finders marked this session (kind, distance, coordinates, time) and an optional "Bases found: 3" line on the HUD. */
+/** A list of what the finders marked this session (kind, distance, coordinates, time) and an optional "Bases found: 3" line on the HUD. */
 public class FindLogModule extends Module {
     public final BoolSetting counter = add(new BoolSetting("HUD counter", "A line on the HUD: Bases found: 3", true));
     public final ModeSetting corner = add(new ModeSetting("HUD corner", "Where the counter goes", "Top Right", Hud.CORNERS)).visibleIf(counter::on);
@@ -26,7 +26,6 @@ public class FindLogModule extends Module {
 
     public FindLogModule() {
         super("Find Log", "Everything Base Finder and Stash Finder marked this session: kind, distance, coordinates, time. Memory only, nothing is saved or sent", Category.CLIENT);
-        beta();
         add(new ActionSetting("Open log", "The session list", () -> mc.setScreen(new FindLogScreen(mc.screen))));
         add(new ActionSetting("Clear log", "Forget the list and the counter", FindLog::clear));
     }

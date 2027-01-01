@@ -11,7 +11,7 @@ import dev.vantage.module.client.StreamerMode;
 import net.minecraft.client.Minecraft;
 
 /**
- * The panic key's state (beta). Pressing the key switches off every module (so nothing renders, scans or acts: this includes the
+ * The panic key's state. Pressing the key switches off every module (so nothing renders, scans or acts: this includes the
  * HUD, which is a module), closes the menu and makes the menu key and every other Vantage key dead; pressing it again switches the
  * remembered set back on, in the same order. The state is static, so a relog inside one game session keeps it. Exempt from the
  * switch-off: the menu module itself (only its key is blocked), Streamer Mode (turning the privacy filter off would reveal what

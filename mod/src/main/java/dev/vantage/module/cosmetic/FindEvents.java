@@ -1,6 +1,6 @@
 package dev.vantage.module.cosmetic;
 
-/** Base Finder and Stash Finder call this when they mark a new find; the cosmetics that care listen here, and so does the Find Log (beta). Read-only, nothing leaves the client. */
+/** Base Finder and Stash Finder call this when they mark a new find; the cosmetics that care listen here, and so does the Find Log. Read-only, nothing leaves the client. */
 public final class FindEvents {
     private FindEvents() {}
 

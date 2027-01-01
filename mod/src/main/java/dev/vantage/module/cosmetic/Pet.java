@@ -102,7 +102,6 @@ public class Pet extends Module {
 
     public Pet() {
         super("Pet", "A small vanilla mob walks calmly next to you and sits when you stop", Category.COSMETIC);
-        beta();
     }
 
     public static Pet active() {

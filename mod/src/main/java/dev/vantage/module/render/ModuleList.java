@@ -61,7 +61,7 @@ public class ModuleList extends Module {
         return Colors.opaque(Colors.mix(a, second.argb(), (float) f));
     }
 
-    /** Has a line in the list: not a client module, and not a part unless it runs by hand while its owner is off (beta). */
+    /** Has a line in the list: not a client module, and not a part unless it runs by hand while its owner is off. */
     public static boolean lists(Module m) {
         return m.category != Category.CLIENT && (m.owner == null || m.aloneByHand());
     }

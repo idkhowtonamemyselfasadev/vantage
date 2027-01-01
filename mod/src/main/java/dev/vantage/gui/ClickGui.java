@@ -128,12 +128,12 @@ public class ClickGui extends Screen {
     /** Rig: whether the bottom line was drawn in the last frame. */
     public static boolean footerShown;
     private String help;
-    /** Beta: a tooltip near the mouse for the number in a card's corner (replaces the bottom help line). */
+    /** A tooltip near the mouse for the number in a card's corner (replaces the bottom help line). */
     private String tip;
     /** Rig: the ms per frame shown on each Active card in the last frame. */
     public final java.util.Map<String, Double> lastMs = new java.util.HashMap<>();
     private boolean hudWas, hudHid;
-    /** What the number in a card's corner counts, by module (beta: shown as a tiny label under it). */
+    /** What the number in a card's corner counts, by module (shown as a tiny label under it). */
     private static final java.util.Map<String, String> INFO_LABEL = java.util.Map.ofEntries(
             java.util.Map.entry("Storage ESP", "boxes"), java.util.Map.entry("Search", "blocks"), java.util.Map.entry("Item ESP", "items"),
             java.util.Map.entry("Hole ESP", "holes"), java.util.Map.entry("Base ESP", "groups"), java.util.Map.entry("Shard Watch", "players"),
@@ -315,7 +315,7 @@ public class ClickGui extends Screen {
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         if (minecraft.level == null) { renderPanorama(g, delta); g.fill(0, 0, width, height, 0x66050817); }
         ClickGuiModule m = gui();
-        if (m != null && m.blur.on()) g.fill(0, 0, width, height, Ui.fade(Modules.betaUnlocked() ? 0x90050817 : 0x58050817, open()));
+        if (m != null && m.blur.on()) g.fill(0, 0, width, height, Ui.fade(0x90050817, open()));
     }
 
     private boolean hot(float x, float y, float w, float h) {
@@ -380,11 +380,10 @@ public class ClickGui extends Screen {
             Ui.vline(g, x + SIDE, y + 1, H - 2, Ui.WIN_LINE);
             float cx = x + SIDE + 24, cw = W - SIDE - 48;
             ClickGuiModule m = gui();
-            boolean beta = Modules.betaUnlocked();
-            if (beta && minecraft.level != null && !hudHid) { hudWas = minecraft.options.hideGui; minecraft.options.hideGui = true; hudHid = true; } // beta: the game HUD stays out of the way
+            if (minecraft.level != null && !hudHid) { hudWas = minecraft.options.hideGui; minecraft.options.hideGui = true; hudHid = true; } // the game HUD stays out of the way
             if (hudHid) dev.vantage.VantageClient.screenFrame();
             boolean prompt = listening != null || editing != null || (view == View.CONFIGS && page == null && (cfgRename != null || !cfgName.isEmpty()));
-            boolean foot = beta ? prompt : m == null || m.descriptions.on() || listening != null; // beta: the help line only says things the card does not already say
+            boolean foot = prompt; // the help line only says things the card does not already say
             float bottom = foot ? FOOT : 12;
             float top = page != null ? 92 : view == View.CONFIGS ? 140 : 106;
             header(g, cx, y, cw);
@@ -435,11 +434,35 @@ public class ClickGui extends Screen {
     }
 
     /** Only speaks when there is something to say: the key prompt, or the description of what the mouse is over. */
-    /** A small tip pill next to the mouse. */
+    /** A small tip next to the mouse, wrapped when it is long, above the mouse when there is no room below. */
     private void tooltip(GuiGraphics g, String t) {
-        float w = Ui.width(t, 0.82f, false) + 16, x = Math.min(mouseX + 14, Ui.W() - w - 8), y = mouseY + 18;
-        Ui.rr(g, x, y, w, 20, 6, Ui.GLASS, Ui.BORDER);
-        Ui.text(g, t, x + 8, y + 6, Ui.TEXT, 0.82f, false);
+        List<String> rows = new ArrayList<>();
+        StringBuilder row = new StringBuilder();
+        for (String word : t.split(" ")) {
+            if (!row.isEmpty() && Ui.width(row + " " + word, 0.82f, false) > TIP_W) { rows.add(row.toString()); row.setLength(0); }
+            row.append(row.isEmpty() ? "" : " ").append(word);
+        }
+        rows.add(row.toString());
+        float w = 0, h = 8 + 12 * rows.size();
+        for (String r : rows) w = Math.max(w, Ui.width(r, 0.82f, false) + 16);
+        float x = Math.min(mouseX + 14, Ui.W() - w - 8), y = mouseY + 18 + h > Ui.H() - 8 ? mouseY - h - 8 : mouseY + 18;
+        Ui.rr(g, x, y, w, h, 6, Ui.fade(Ui.WIN, 1f) | 0xFF000000, Ui.BORDER);
+        for (int i = 0; i < rows.size(); i++) Ui.text(g, rows.get(i), x + 8, y + 6 + 12 * i, Ui.TEXT, 0.82f, false);
+    }
+
+    private static final float TIP_W = 360;
+    private static final long REST_MS = 400;
+    private Object restOn;
+    private long restSince;
+
+    /** Draws a description that may be too long for its row; the whole text comes up as a tip once the mouse rests on the row. */
+    private void describe(GuiGraphics g, Object key, String text, boolean over, float x, float y, float room, int color, float size) {
+        String shown = Ui.fit(text, room, size);
+        Ui.text(g, shown, x, y, color, size, false);
+        if (!over || shown.equals(text)) return;
+        long now = System.currentTimeMillis();
+        if (key != restOn) { restOn = key; restSince = now; }
+        if (tip == null && now - restSince >= REST_MS) tip = text;
     }
 
     @Override
@@ -448,7 +471,7 @@ public class ClickGui extends Screen {
         super.removed();
     }
 
-    /** What the number or word in a module's card corner means (beta): "27 storage boxes drawn now", or the module's own status text. */
+    /** What the number or word in a module's card corner means: "27 storage boxes drawn now", or the module's own status text. */
     public static String infoTip(Module m, String info) {
         String label = INFO_LABEL.get(m.name);
         if (label != null && info.matches("\\d+")) return info + " " + label + " right now (" + m.name + ")";
@@ -671,7 +694,7 @@ public class ClickGui extends Screen {
         return out;
     }
 
-    /** A row of the Active tab: a module that is on, or whose scanner runs by hand (beta). */
+    /** A row of the Active tab: a module that is on, or whose scanner runs by hand. */
     public static boolean activeRow(Module m) {
         return m.owner == null && (m.on() || m.hasHandRunning()) && !(m instanceof ClickGuiModule);
     }
@@ -780,7 +803,6 @@ public class ClickGui extends Screen {
         boolean visible = y + CARD > clipTop && y < clipBottom;
         boolean over = hot(x, y, w, CARD);
         float hv = anim(hover, m, over ? 1 : 0, 18), on = anim(onOff, m, m.on() || always ? 1 : 0, 16);
-        if (over) help = Modules.betaUnlocked() ? null : m.description;
         spots.put(m, new float[] {x + 40, y + CARD / 2});
         if (!visible) return;
         float dx = 12 * slide * (1 - t), dy = slide == 0 ? 8 * (1 - t) : 0, px = x + dx, py = y + dy;
@@ -795,21 +817,18 @@ public class ClickGui extends Screen {
         tx += betaTag(g, m, tx, py + 12);
         if (m.bind != -1) tx += keyChip(g, m.bind, tx, py + 12) + 6;
         String info = m.info();
-        boolean beta = Modules.betaUnlocked();
-        float starGap = always ? 0 : beta ? 34 : 20; // beta: more air between the number, the star, the chevron and the switch
+        float starGap = always ? 0 : 34; // more air between the number, the star, the chevron and the switch
         if (info != null) {
             String shown = Ui.fit(info, arrowX - tx - 10 - starGap, 0.82f);
             Ui.right(g, shown, arrowX - 10 - starGap, py + 14, Ui.FAINT, 0.82f, false);
-            if (beta) {
-                String lab = INFO_LABEL.get(m.name);
-                if (lab != null && info.matches("[0-9/]+")) Ui.right(g, lab, arrowX - 10 - starGap, py + 26, Ui.FAINT, 0.6f, false);
-                float iw = Ui.width(shown, 0.82f, false);
-                if (hot(arrowX - 10 - starGap - iw - 4, py + 8, iw + 8, 24)) { tip = infoTip(m, info); help = null; spots.put("info:" + m.name, new float[] {arrowX - 10 - starGap - iw / 2, py + 18}); }
-            }
+            String lab = INFO_LABEL.get(m.name);
+            if (lab != null && info.matches("[0-9/]+")) Ui.right(g, lab, arrowX - 10 - starGap, py + 26, Ui.FAINT, 0.6f, false);
+            float iw = Ui.width(shown, 0.82f, false);
+            if (hot(arrowX - 10 - starGap - iw - 4, py + 8, iw + 8, 24)) { tip = infoTip(m, info); help = null; spots.put("info:" + m.name, new float[] {arrowX - 10 - starGap - iw / 2, py + 18}); }
         }
         var fb = Modules.get(dev.vantage.module.client.FrameBudget.class);
-        if (beta && !always && view == View.ACTIVE && fb != null && fb.on() && fb.column.on()) {
-            // Frame Budget (beta): what the module costs per frame, parts included
+        if (!always && view == View.ACTIVE && fb != null && fb.on() && fb.column.on()) {
+            // Frame Budget: what the module costs per frame, parts included
             double ms = dev.vantage.core.Perf.msFor(m.name);
             for (Module.Part pt : m.parts) ms += dev.vantage.core.Perf.msFor(pt.module().name);
             String mt = String.format(Locale.ROOT, "%.2f ms", ms);
@@ -818,8 +837,8 @@ public class ClickGui extends Screen {
             spots.put("ms:" + m.name, new float[] {arrowX - 10 - starGap - iw2 - 20, py + 18});
             lastMs.put(m.name, ms);
         }
-        Ui.text(g, Ui.fit(m.description, arrowX - px - 30, 0.82f), px + 18, py + 32, Colors.mix(Ui.FAINT, Ui.SUB, hv), 0.82f, false);
-        if (!always) star(g, m, arrowX - (beta ? 22 : 12), py + 17, hv);
+        describe(g, m, m.description, over, px + 18, py + 32, arrowX - px - 30, Colors.mix(Ui.FAINT, Ui.SUB, hv), 0.82f);
+        if (!always) star(g, m, arrowX - 22, py + 17, hv);
         Ui.chevron(g, arrowX + 2 * hv, py + CARD / 2 - 5, 10, 0, Colors.mix(Ui.FAINT, Ui.TEXT, hv));
         if (!always) Ui.toggle(g, px + w - 42, py + CARD / 2 - 7.5f, on);
         Ui.alpha = a;
@@ -829,16 +848,15 @@ public class ClickGui extends Screen {
             else if (b == 1 || arrow || always) openPage(m);
             else m.toggle();
         });
-        if (!always) starHit(m, arrowX - (beta ? 22 : 12), y, CARD);
+        if (!always) starHit(m, arrowX - 22, y, CARD);
     }
 
     /** The star of a module: gold when it is a favourite, a faint outline otherwise that lights up with the card. */
     private void star(GuiGraphics g, Module m, float cx, float cy, float hv) {
         boolean fav = Favourites.is(m);
         float over = anim(misc, "star:" + m.name, hot(cx - 9, cy - 12, 18, 24) ? 1 : 0, 18);
-        boolean beta = Modules.betaUnlocked();
-        int col = fav ? Colors.mix(Ui.YELLOW, 0xFFFFE9A0, over) : Ui.fade(Colors.mix(beta ? Ui.SUB : Ui.FAINT, Ui.YELLOW, over), (beta ? 0.7f : 0.35f) + 0.3f * Math.max(hv, over));
-        Ui.center(g, fav ? "\u2605" : "\u2606", cx, cy - 7, col, beta ? 1.65f : 1.5f, false);
+        int col = fav ? Colors.mix(Ui.YELLOW, 0xFFFFE9A0, over) : Ui.fade(Colors.mix(Ui.SUB, Ui.YELLOW, over), 0.7f + 0.3f * Math.max(hv, over));
+        Ui.center(g, fav ? "\u2605" : "\u2606", cx, cy - 7, col, 1.65f, false);
         spots.put("star:" + m.name, new float[] {cx, cy});
     }
 
@@ -914,9 +932,8 @@ public class ClickGui extends Screen {
     /** A scanner inside the module: its switch, and its settings folded away under the arrow so every switch stays in view. */
     private float partCard(GuiGraphics g, Module owner, Module.Part p, float x, float y, float w) {
         float t = enter(), a = Ui.alpha;
-        boolean beta = Modules.betaUnlocked();
-        // beta: the switch is lit when the scanner really runs; the three states (off / with Base Finder / by hand) are spelled out on the right
-        boolean runs = beta ? p.module().isEnabled() : p.toggle().on();
+        // the switch is lit when the scanner really runs; the three states (off / with Base Finder / by hand) are spelled out on the right
+        boolean runs = p.module().isEnabled();
         float on = anim(onOff, p.toggle(), runs ? 1 : 0, 16);
         boolean unfolded = PART_OPEN.contains(p.toggle());
         float body = (heightOf(p.module()) + 6) * anim(misc, p, unfolded ? 1 : 0, 12);
@@ -927,19 +944,15 @@ public class ClickGui extends Screen {
         boolean over = hot(x, y, w, PART);
         if (over) help = p.toggle().description;
         Ui.text(g, p.toggle().name, cx + 14, y + 9, Colors.mix(0xFFD6DAEC, Ui.TEXT, on), 1.04f, true);
-        Ui.text(g, Ui.fit(p.toggle().description, w - 230, 0.76f), cx + 14, y + 23, Ui.FAINT, 0.76f, false);
-        String state = p.toggle().on() && !owner.on() ? "needs " + owner.name + " on" : p.module().info();
-        int stateColor = p.toggle().on() && !owner.on() ? Ui.YELLOW : Ui.FAINT;
-        if (beta) {
-            String info = runs ? p.module().info() : null;
-            state = switch (p.state()) {
-                case OFF -> "off";
-                case WITH -> owner.on() ? (runs ? "running with " + owner.name : "off (paused)") : "starts with " + owner.name;
-                case HAND -> runs ? "running by hand" : "by hand (paused)";
-            } + (info == null ? "" : " · " + info);
-            stateColor = p.state() == Module.Part.State.HAND ? Ui.GREEN : p.state() == Module.Part.State.WITH && owner.on() ? Ui.TEXT : Ui.FAINT;
-        }
-        if (state != null) Ui.right(g, Ui.fit(state, w - 300, 0.8f), cx + w - 74, y + PART / 2 - 4, stateColor, 0.8f, false);
+        describe(g, p, p.toggle().description, over, cx + 14, y + 23, w - 230, Ui.FAINT, 0.76f);
+        String info = runs ? p.module().info() : null;
+        String state = switch (p.state()) {
+            case OFF -> "off";
+            case WITH -> owner.on() ? (runs ? "running with " + owner.name : "off (paused)") : "starts with " + owner.name;
+            case HAND -> runs ? "running by hand" : "by hand (paused)";
+        } + (info == null ? "" : " · " + info);
+        int stateColor = p.state() == Module.Part.State.HAND ? Ui.GREEN : p.state() == Module.Part.State.WITH && owner.on() ? Ui.TEXT : Ui.FAINT;
+        Ui.right(g, Ui.fit(state, w - 300, 0.8f), cx + w - 74, y + PART / 2 - 4, stateColor, 0.8f, false);
         Ui.toggle(g, cx + w - 42, y + PART / 2 - 7.5f, on);
         spots.put(p.toggle(), new float[] {x + w - 27, y + PART / 2});
         boolean arrowOver = hot(x + w - 66, y, 22, PART);
@@ -949,8 +962,7 @@ public class ClickGui extends Screen {
         hit(x, y, w, PART, b -> {
             boolean arrow = mouseX >= x + w - 66 && mouseX < x + w - 44;
             if (b == 1 || arrow) { if (!PART_OPEN.add(p.toggle())) PART_OPEN.remove(p.toggle()); }
-            else if (beta) p.cycle();
-            else p.toggle().toggle();
+            else p.cycle();
         });
         if (body > 0.5f) {
             pushClip(g, cx, y + PART, w, body);
@@ -1040,7 +1052,7 @@ public class ClickGui extends Screen {
         float right = px + w - 8;
         float ctl = s instanceof dev.vantage.setting.InfoSetting ? 300 : s instanceof ColorSetting ? 124 : s instanceof NumberSetting || s instanceof dev.vantage.setting.IntSetting || s instanceof TextSetting ? 224 : s instanceof BlockListSetting || s instanceof ModeSetting ? 110 : 80;
         Ui.text(g, s.name, px + 10, y + 9, Ui.TEXT, 1f, false);
-        if (s.description != null && !s.description.isEmpty()) Ui.text(g, Ui.fit(s.description, w - ctl - 24, 0.76f), px + 10, y + 23, Ui.FAINT, 0.76f, false);
+        if (s.description != null && !s.description.isEmpty()) describe(g, s, s.description, hot(x, y, w, SET - 2), px + 10, y + 23, w - ctl - 24, Ui.FAINT, 0.76f);
         if (s instanceof BoolSetting b) {
             Ui.toggle(g, right - 30, y + 12.5f, anim(onOff, b, b.on() ? 1 : 0, 16));
             spots.put(b, new float[] {right - 15, y + 20});

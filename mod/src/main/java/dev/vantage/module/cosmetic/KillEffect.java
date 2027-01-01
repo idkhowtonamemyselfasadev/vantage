@@ -32,7 +32,6 @@ public class KillEffect extends Module {
 
     public KillEffect() {
         super("Kill Effect", "A burst where a player or mob you killed went down", Category.COSMETIC);
-        beta();
     }
 
     public static KillEffect active() {

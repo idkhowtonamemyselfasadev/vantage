@@ -326,7 +326,7 @@ public class SeedCrack extends Module {
     @Override
     public void onRender2D(GuiGraphics g, DeltaTracker delta) {
         if (!hud.on() || (obs.isEmpty() && !testShow) || Hud.hidden()) return;
-        float w = SeedTrust.panelWidth(170), h = trust.isEmpty() ? 58 : 72;
+        float w = SeedTrust.PANEL_W, h = trust.isEmpty() ? 58 : 72;
         panelW = w;
         float[] at = Hud.slot("crack", corner.get(), w, h);
         if (at == null) return;

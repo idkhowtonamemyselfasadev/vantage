@@ -19,7 +19,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
 /**
- * Streamer mode's display filter (beta). Everything here only changes the text the client is about to draw: names, coordinates
+ * Streamer mode's display filter. Everything here only changes the text the client is about to draw: names, coordinates
  * and the server address are swapped for neutral stand-ins on their way to the screen. Nothing is sent, no packet is touched,
  * and the real values stay in every file and setting (server keys for data files are NOT changed).
  */

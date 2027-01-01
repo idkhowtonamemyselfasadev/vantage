@@ -31,7 +31,6 @@ public class LootSparkle extends Module {
 
     public LootSparkle() {
         super("Loot Sparkle", "A sparkle on a chest, barrel or shulker box as you open it", Category.COSMETIC);
-        beta();
     }
 
     public static LootSparkle active() {

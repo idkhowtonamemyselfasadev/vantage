@@ -10,7 +10,7 @@ Get the newest jar from [Releases](https://github.com/idkhowtonamemyselfasadev/v
 
 ## The source
 
-The code in this repository is the source of release 1.0.42 (see the notes on differences below).
+The code in this repository is the source of release 1.1.0 (see the notes on differences below).
 
 Servers may forbid mods like this and ban you for using them. No warranty.
 
@@ -28,13 +28,15 @@ the libraries).
     cd mod
     ./gradlew build
 
-The jar is `mod/build/libs/vantage-1.0.42.jar` (not the `-sources` jar). `build` also runs the unit tests and the
+The jar is `mod/build/libs/vantage-1.1.0.jar` (not the `-sources` jar). `build` also runs the unit tests and the
 formatting check. Every compiler warning is an error.
 
-The combat modules have an in-game check of their own in `src/gametest`. It opens a real world, plays them and fails when
-one does something else than it should. It is not part of the jar. On a machine without a screen, put `xvfb-run -a` in front:
+An in-game check lives in `src/gametest`. It starts the game like a new install, opens a real world, switches every module
+on, plays the combat modules and fails when something does not do what it should. It is not part of the jar. On a machine without a screen, put `xvfb-run -a` in front:
 
     ./gradlew runClientGameTest
+
+`./gradlew prodGameTest` runs the same check on the finished jar, the way a launcher starts it.
 
 The other in-game check and capture rigs (a second mod, `vantage-rig`, in the original tree under `src/rig`) and their helper
 scripts are not part of this repository. Compared with the tree the release was built from, `mod/build.gradle` has the
@@ -98,6 +100,6 @@ additional permission to convey the resulting work. This permission does not cha
 
 Releases published before this source was released stay under the MIT licence stated inside them.
 
-Jars are in this repository's Releases. The files you see in the source are the 1.0.42 release for Minecraft 1.21.11;
+Jars are in this repository's Releases. The files you see in the source are the 1.1.0 release for Minecraft 1.21.11;
 the ports for other game versions are not included.
 Fonts and some other material have their own terms, see `THIRD-PARTY.md`.

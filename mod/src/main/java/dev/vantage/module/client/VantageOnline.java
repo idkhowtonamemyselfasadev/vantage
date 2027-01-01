@@ -19,7 +19,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * A small HUD panel: how many accounts are online with the client right now (the service's total over all servers) and which
  * Vantage users are on the server you are on, by name. Nothing new is sent or learned: the total is the service's public number, and
  * the names are the same ones the Friends screen lists under "On Vantage" (players on this server who agreed to presence and whose
- * name the tab list gives). It is a beta, so it exists only where betas are unlocked.
+ * name the tab list gives).
  */
 public class VantageOnline extends Module {
     public final ModeSetting corner = add(new ModeSetting("Corner", "Where the panel sits", "Top Left", Hud.CORNERS));
@@ -28,7 +28,6 @@ public class VantageOnline extends Module {
 
     public VantageOnline() {
         super("Vantage Online", "How many play with Vantage right now, and who is on your server", Category.CLIENT);
-        beta();
         hudPanel("vantage-online", "Vantage Online", "Top Left").corner(corner::get).size(wh -> {
             if (Presence.isOwner()) { ownerSize(wh); return; }
             List<Presence.Near> here = Presence.onVantageNear();

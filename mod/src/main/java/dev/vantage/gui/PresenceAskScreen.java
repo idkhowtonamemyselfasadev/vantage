@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The one-time question (beta): may Vantage tell its presence service that you run it? Yes or No is remembered; Escape or closing
+ * The one-time question: may Vantage tell its presence service that you run it? Yes or No is remembered; Escape or closing
  * the window leaves it unanswered (it is asked again next launch) and nothing is sent. The answer can be changed in Settings.
  */
 public class PresenceAskScreen extends Screen {

@@ -31,7 +31,6 @@ public class DamageNumbers extends Module {
 
     public DamageNumbers() {
         super("Damage Numbers", "Floating numbers on what you hit", Category.COSMETIC);
-        beta();
     }
 
     public static DamageNumbers active() {

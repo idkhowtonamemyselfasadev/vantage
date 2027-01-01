@@ -60,6 +60,12 @@ public final class Modules {
         return betaOverride != null ? betaOverride : BETA;
     }
 
+    /** True when this build has a module marked as beta: without one the "Beta features" switch has nothing to unlock and is not shown. */
+    public static boolean anyBeta() {
+        for (Module m : ALL) if (m.isBeta()) return true;
+        return false;
+    }
+
     private static Boolean betaOverride;
     private static final boolean DEV = Boolean.getBoolean("vantage.dev") || System.getProperty("vantage.ui") != null; // the in-game check rig counts as development
     private static Boolean devOverride;
@@ -122,9 +128,10 @@ public final class Modules {
         add(new DebrisFinder());
         add(new SeedCrack());
         add(new AnchorFinder());
-        // beta: Sound Detector is a scanner of Base Finder (own switch and card on its page); locked it keeps its own row exactly as before
-        if (betaUnlocked()) { SoundDetector sd = base.bundle("Sound Detector", new SoundDetector()); sd.keepsStandalone = true; add(sd); }
-        else add(new SoundDetector());
+        // Sound Detector is a scanner of Base Finder (own switch and card on its page); until 1.1.0 it had a row of its own
+        SoundDetector sd = base.bundle("Sound Detector", new SoundDetector());
+        sd.keepsStandalone = true;
+        add(sd);
         add(new Waypoints());
         section("Players");
         add(base.bundle("Player Notifier", new PlayerNotifier()));

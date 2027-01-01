@@ -31,7 +31,6 @@ public class FreeLook extends Module {
 
     public FreeLook() {
         super("Free Look", "Look around your player without turning it", Category.RENDER);
-        beta();
         bind = GLFW.GLFW_KEY_LEFT_ALT;
         instance = this;
     }

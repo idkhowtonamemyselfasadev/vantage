@@ -14,7 +14,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** About this build (beta): version, the running jar's short SHA-256, where the config lives, and the bundled changelog. No link, nothing is fetched. */
+/** About this build: version, the running jar's short SHA-256, where the config lives, and the bundled changelog. No link, nothing is fetched. */
 public class AboutScreen extends Screen {
     private static final float W = 560, H = 330, PAD = 28;
     private final Screen parent;

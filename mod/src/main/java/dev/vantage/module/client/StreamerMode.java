@@ -5,7 +5,7 @@ import dev.vantage.core.Module;
 import dev.vantage.setting.BoolSetting;
 
 /**
- * Streamer mode (beta): one switch that hides, on screen only, your own name, coordinates, the server address and other players'
+ * Streamer mode: one switch that hides, on screen only, your own name, coordinates, the server address and other players'
  * names. See {@link dev.vantage.core.Streamer}; hooks sit in the chat, tab list, name tag and F3 mixins and in Vantage's own overlays.
  */
 public class StreamerMode extends Module {
@@ -16,7 +16,6 @@ public class StreamerMode extends Module {
 
     public StreamerMode() {
         super("Streamer Mode", "Hides your name, coordinates, the server address and other players' names on screen. Display only, nothing is sent", Category.CLIENT);
-        beta();
     }
 
     @Override

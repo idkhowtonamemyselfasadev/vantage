@@ -56,7 +56,7 @@ public class HitColor extends Module {
 
     private boolean calmApplied;
 
-    /** Calm (beta) softens the flash to 55% of its strength: re-applied when Calm is switched. */
+    /** Calm softens the flash to 55% of its strength: re-applied when Calm is switched. */
     @Override
     public void onTick() {
         if (calmApplied != Cos.calm()) apply();

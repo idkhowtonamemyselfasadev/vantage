@@ -119,7 +119,7 @@ public class VantageClient implements ClientModInitializer {
         dev.vantage.core.Terms.askOnTitle(mc.screen, mc::setScreen);
         if (dev.vantage.core.Terms.off()) return; // the terms gate: nothing else of Vantage ticks (the launch guard above is local and stays)
         dev.vantage.module.render.NoRender.syncVoxyFog();
-        // beta: the one-time welcome on the title screen (after the update and presence questions, which take the screen first)
+        // the one-time welcome of a new install on the title screen (after the update and presence questions, which take the screen first)
         if (mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen && dev.vantage.core.Welcome.due()
                 && (dev.vantage.core.Updater.pending() == null || dev.vantage.core.Updater.asked())) {
             mc.setScreen(new dev.vantage.gui.WelcomeScreen(mc.screen));
@@ -182,7 +182,7 @@ public class VantageClient implements ClientModInitializer {
     /** HUD frames drawn so far: the rig waits for new ones before it grabs a picture (the software renderer shows 1-7 a second). */
     static volatile long frames;
 
-    /** A screen that hides the game HUD (the menu, in beta) counts its own frames, since the HUD callback does not run then. */
+    /** A screen that hides the game HUD (the menu) counts its own frames, since the HUD callback does not run then. */
     public static void screenFrame() {
         frames++;
     }

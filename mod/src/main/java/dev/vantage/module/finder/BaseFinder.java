@@ -144,7 +144,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
     private static final int ENDER_CAP = 3, SIGN_CAP = 5;
     /** Rows of beds come with generated structures, a bedroom has a few. */
     private static final int BED_CAP = 3;
-    /** Scoring v2 (beta). Banners come with outposts and villages; like signs and beds only the first few add points. */
+    /** Scoring v2. Banners come with outposts and villages; like signs and beds only the first few add points. */
     private static final int BANNER_CAP = 2;
     /** v2: a village penalty reaches the bell chunk and its 8 neighbours at full strength; a structure marker's own chunk takes the full penalty, its 8 neighbours half. */
     private static final int VILLAGE_PENALTY = 25, STRUCTURE_NEIGHBOUR_PENALTY = STRUCTURE_PENALTY / 2;
@@ -190,23 +190,23 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
     public final BoolSetting storage = add(new BoolSetting("Count storage", "Chests, barrels, shulkers add to the score", true));
     public final BoolSetting tunnels = add(new BoolSetting("Tunnels", "Straight hand-dug tunnels add to the score", true));
     public final BoolSetting useSound = add(new BoolSetting("Use Sound Detector", "Places Sound Detector hears (farms, storage in use, hidden players) add points to their chunk, with a reason line. Sound-only finds stay visible on the surface even with Underground only", true));
-    public final BoolSetting scoringV2 = add(new BoolSetting("Scoring v2 (beta)", "Beta: growth clues count once, villages and structures score down over the 3x3 chunks around them, banners are capped, mining alone is not a base, and a find keeps its best score and is saved per server. Off = the old numbers (the scanner cards and Sound Detector as a part follow beta only, not this switch)", true)).visibleIf(dev.vantage.core.Modules::betaUnlocked);
-    private final Header pingHead = add(new Header("Ping for (beta)")).visibleIf(this::v2Ui);
-    public final BoolSetting pingFarms = add(new BoolSetting("Ping: farms", "Scoring v2: chat, sound, toast and card for farms (hopper farms, kelp, mob and crop farms, anything Sound Detector hears as a farm)", true)).visibleIf(this::v2Ui);
-    public final BoolSetting pingStorage = add(new BoolSetting("Ping: storage and builds", "Scoring v2: ping for chests, stashes and player builds (off by default: they are still drawn when shown)", false)).visibleIf(this::v2Ui);
-    public final BoolSetting pingMines = add(new BoolSetting("Ping: mines and tunnels", "Scoring v2: ping for digging and mining sounds", false)).visibleIf(this::v2Ui);
-    public final BoolSetting pingSounds = add(new BoolSetting("Ping: player sounds", "Scoring v2: ping for players walking around, hidden players, mob death spots and other places known only by sound", false)).visibleIf(this::v2Ui);
-    public final BoolSetting pingSigns = add(new BoolSetting("Ping: growth and signs", "Scoring v2: ping for grown plants and leaks that only say somebody was here", false)).visibleIf(this::v2Ui);
-    private final Header showHead = add(new Header("Show on the ground (beta)")).visibleIf(this::v2Ui);
-    public final BoolSetting showFarms = add(new BoolSetting("Show: farms", "Scoring v2: draw farms", true)).visibleIf(this::v2Ui);
-    public final BoolSetting showStorage = add(new BoolSetting("Show: storage and builds", "Scoring v2: draw storage and builds", true)).visibleIf(this::v2Ui);
-    public final BoolSetting showMines = add(new BoolSetting("Show: mines and tunnels", "Scoring v2: draw digging", false)).visibleIf(this::v2Ui);
-    public final BoolSetting showSounds = add(new BoolSetting("Show: player sounds", "Scoring v2: draw places known only by player sounds and players seen under the ground", false)).visibleIf(this::v2Ui);
-    public final BoolSetting showSigns = add(new BoolSetting("Show: growth and signs", "Scoring v2: draw growth and leak finds", false)).visibleIf(this::v2Ui);
-    public final BoolSetting showSus = add(new BoolSetting("Show: suspicious", "Scoring v2: also draw chunks that are only suspicious (under Min score). Off: only real finds are drawn", false)).visibleIf(this::v2Ui);
-    public final dev.vantage.setting.InfoSetting legend = add(new dev.vantage.setting.InfoSetting("Colours mean", "Scoring v2: one meaning for colour: how sure. The tag on the ground says what it is, a heavier line means a real find", () -> "green sure · yellow maybe · grey wrecked · blue player here · teal guessed area")).visibleIf(this::v2Ui);
-    public final dev.vantage.setting.ModeSetting cardMode = add(new dev.vantage.setting.ModeSetting("Card", "Scoring v2: when the short card shows. When I look: only while you aim at a base. New finds: also a few seconds for each new find. Always: the surest base on screen, as the old Auto card", "New finds + when I look", "When I look", "New finds + when I look", "Always")).visibleIf(this::v2Ui);
-    public final NumberSetting cardSeconds = add(new NumberSetting("Card seconds", "Scoring v2: how long a new find keeps its card before it shrinks to its tag", 6, 2, 20, 1)).visibleIf(this::v2Ui);
+    public final BoolSetting scoringV2 = add(new BoolSetting("Scoring v2", "Growth clues count once, villages and structures score down over the 3x3 chunks around them, banners are capped, mining alone is not a base, and a find keeps its best score and is saved per server. Off = the old numbers", true)).withId("scoring-v2-beta");
+    private final Header pingHead = add(new Header("Ping for")).visibleIf(this::v2Ui);
+    public final BoolSetting pingFarms = add(new BoolSetting("Ping: farms", "Chat, sound, toast and card for farms (hopper farms, kelp, mob and crop farms, anything Sound Detector hears as a farm)", true)).visibleIf(this::v2Ui);
+    public final BoolSetting pingStorage = add(new BoolSetting("Ping: storage and builds", "Ping for chests, stashes and player builds (off by default: they are still drawn when shown)", false)).visibleIf(this::v2Ui);
+    public final BoolSetting pingMines = add(new BoolSetting("Ping: mines and tunnels", "Ping for digging and mining sounds", false)).visibleIf(this::v2Ui);
+    public final BoolSetting pingSounds = add(new BoolSetting("Ping: player sounds", "Ping for players walking around, hidden players, mob death spots and other places known only by sound", false)).visibleIf(this::v2Ui);
+    public final BoolSetting pingSigns = add(new BoolSetting("Ping: growth and signs", "Ping for grown plants and leaks that only say somebody was here", false)).visibleIf(this::v2Ui);
+    private final Header showHead = add(new Header("Show on the ground")).visibleIf(this::v2Ui);
+    public final BoolSetting showFarms = add(new BoolSetting("Show: farms", "Draw farms", true)).visibleIf(this::v2Ui);
+    public final BoolSetting showStorage = add(new BoolSetting("Show: storage and builds", "Draw storage and builds", true)).visibleIf(this::v2Ui);
+    public final BoolSetting showMines = add(new BoolSetting("Show: mines and tunnels", "Draw digging", false)).visibleIf(this::v2Ui);
+    public final BoolSetting showSounds = add(new BoolSetting("Show: player sounds", "Draw places known only by player sounds and players seen under the ground", false)).visibleIf(this::v2Ui);
+    public final BoolSetting showSigns = add(new BoolSetting("Show: growth and signs", "Draw growth and leak finds", false)).visibleIf(this::v2Ui);
+    public final BoolSetting showSus = add(new BoolSetting("Show: suspicious", "Also draw chunks that are only suspicious (under Min score). Off: only real finds are drawn", false)).visibleIf(this::v2Ui);
+    public final dev.vantage.setting.InfoSetting legend = add(new dev.vantage.setting.InfoSetting("Colours mean", "One meaning for colour: how sure. The tag on the ground says what it is, a heavier line means a real find", () -> "green sure · yellow maybe · grey wrecked · blue player here · teal guessed area")).visibleIf(this::v2Ui);
+    public final dev.vantage.setting.ModeSetting cardMode = add(new dev.vantage.setting.ModeSetting("Card", "When the short card shows. When I look: only while you aim at a base. New finds: also a few seconds for each new find. Always: the surest base on screen, as the old Auto card", "New finds + when I look", "When I look", "New finds + when I look", "Always")).visibleIf(this::v2Ui);
+    public final NumberSetting cardSeconds = add(new NumberSetting("Card seconds", "How long a new find keeps its card before it shrinks to its tag", 6, 2, 20, 1)).visibleIf(this::v2Ui);
     public final BoolSetting growth = add(new BoolSetting("Growth", "Amethyst, kelp, dripstone, long vines and bare dirt that show how long a chunk was used", true));
     public final BoolSetting skipVillages = add(new BoolSetting("Skip villages", "Chunks with a bell score lower; a village's own furniture and its villagers' sounds do not count", true));
     public final BoolSetting skipStructures = add(new BoolSetting("Skip structures", "Ancient cities, trial chambers and strongholds score lower", true));
@@ -392,9 +392,6 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
         // a Skip switch changed: the loaded chunks around known bells / markers are scored again, whichever way it went
         skipVillages.onChange(() -> { if (v2() && mc.level != null) for (long k : new ArrayList<>(bells)) forgetAround(new ChunkPos(k)); });
         skipStructures.onChange(() -> { if (mc.level != null) { if (v2()) for (long k : new ArrayList<>(markers)) forgetAround(new ChunkPos(k)); for (long k : rules.known()) forgetChunk(k); } });
-        // beta settings are not written fresh to config.json, saved profiles or shared configs while beta is locked (Config passes keys that were already in config.json through untouched)
-        for (dev.vantage.setting.Setting<?> st : List.of(scoringV2, pingFarms, pingStorage, pingMines, pingSounds, pingSigns, showFarms, showStorage, showMines, showSounds, showSigns, showSus, cardMode, cardSeconds))
-            st.storedIf(dev.vantage.core.Modules::betaUnlocked);
         add(new Header("Finds"));
         add(new ActionSetting("List finds", "Print the best 10 finds in chat", () -> {
             List<Find> l = new ArrayList<>(real());
@@ -402,7 +399,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
             if (l.isEmpty()) Chat.info("no bases found yet");
             for (int i = 0; i < Math.min(10, l.size()); i++) {
                 Find f = l.get(i);
-                String g = v2() ? griefOf(ChunkPos.asLong(f.x() >> 4, f.z() >> 4), f) : f.grief(); // v2 only: a locked user's list is as it was
+                String g = v2() ? griefOf(ChunkPos.asLong(f.x() >> 4, f.z() >> 4), f) : f.grief(); // v2 only: with v2 off the list is as it was
                 Chat.info("score " + f.score() + "  " + Chat.coords(f.x(), f.y(), f.z()) + "  " + f.why() + (g == null ? "" : "  GRIEFED: " + g));
             }
         }));
@@ -411,11 +408,11 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
             if (v2()) { best.clear(); bestMode.clear(); premark.clear(); holdPing.clear(); holdJudge.clear(); noPing.clear(); bonusAt.clear(); lastScan.clear(); ledgerDirty = true; clearedAll = true; }
             Chat.info("base finds cleared");
         }));
-        add(new ActionSetting("Dismiss nearest find (beta)", "Scoring v2: the find nearest to you is dropped and stays dismissed on this server, even when it is scanned again", () -> {
+        add(new ActionSetting("Dismiss nearest find", "The find nearest to you is dropped and stays dismissed on this server, even when it is scanned again", () -> {
             int n = dismissNearest();
             Chat.info(n == 0 ? "no find to dismiss" : "dismissed the nearest find");
         })).visibleIf(this::v2Ui);
-        add(new ActionSetting("Clear saved finds (beta)", "Scoring v2: wipes this server's saved finds and its dismissed list (the file under config/vantage/base-finds)", () -> {
+        add(new ActionSetting("Clear saved finds", "Wipes this server's saved finds and its dismissed list (the file under config/vantage/base-finds)", () -> {
             clearLedger();
             Chat.info("saved base finds cleared");
         })).visibleIf(this::v2Ui);
@@ -423,12 +420,12 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
 
     /** The v2 settings and buttons show only while v2 is on. */
     private boolean v2Ui() {
-        return dev.vantage.core.Modules.betaUnlocked() && scoringV2.on();
+        return scoringV2.on();
     }
 
-    /** Scoring v2 is on: beta unlocked and its switch on. Locked or off, every score, percentage, find and ping is what it always was. */
+    /** Scoring v2 is on: its switch is on. Off, every score, percentage, find and ping is what it always was. */
     public boolean v2() {
-        return dev.vantage.core.Modules.betaUnlocked() && scoringV2.on();
+        return scoringV2.on();
     }
 
     /** One place chunks join the queue. v2 keeps each chunk in it once: it is scanned when its turn comes, from whatever the world is by then. */
@@ -882,7 +879,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
 
     /** Rig: write the ledger the way leaving the game does. */
     public void flushOnExit() {
-        if (!v2() || !v2Was && ledgerServer == null) { ledgerDiagDrain(); return; } // lines queued by an earlier save are still written; beta locked, Scoring v2 off, or v2 never ran: nothing to do
+        if (!v2() || !v2Was && ledgerServer == null) { ledgerDiagDrain(); return; } // lines queued by an earlier save are still written; Scoring v2 off, or v2 never ran: nothing to do
         long end = System.currentTimeMillis() + 2000; // one limit for the whole hook
         finishLoad(Math.max(1, end - System.currentTimeMillis()));
         saveLedger("exit");
@@ -893,7 +890,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
 
     /** Rig: the text of the last merge summary line. */
     public static volatile String lastMergeSummary = "";
-    /** Rig (fix-list 6 T1): pretend v2 ran on a ledger (and left a find dirty), so a hook without its beta/v2 gate would have something to wait for. */
+    /** Rig (fix-list 6 T1): pretend v2 ran on a ledger (and left a find dirty), so a hook without its v2 gate would have something to wait for. */
     public void plantV2RanForTest() {
         v2Was = true;
         ledgerServer = rawServerKey();
@@ -924,7 +921,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
     public int giveUpLogCount() { return giveUpLogs; }
     /** RIG ONLY: marks kept for a pending read (removed keys, a cleared mark). */
     public int visitMarks() { return removed.size() + (clearedAll ? 1000 : 0) + premark.size(); }
-    /** RIG ONLY: v2-only bookkeeping that a beta-locked client must not carry. */
+    /** RIG ONLY: v2-only bookkeeping that a client with v2 off must not carry. */
     public int v2StateSize() { return removed.size() + griefSeen.size() + holdJudge.size() + hiddenSeen.size() + best.size() + noPing.size(); }
     /** RIG ONLY: how many chunks wait in the live-block-update set for the once-a-second drain. */
     public int touchedSize() { return touched.size(); }

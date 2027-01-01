@@ -35,7 +35,6 @@ public class PayPop extends Module {
 
     public PayPop() {
         super("Pay Pop", "The amount pops up by the crosshair when someone pays you or you get shards", Category.COSMETIC);
-        beta();
         // a box around the pops that are up; its default place is left of the crosshair, level with the Target HUD card. It is in no corner stack
         hudPanel("paypop", "Pay Pop", "Top Left").overScreens().when(() -> !live.isEmpty()).size(wh -> {
             float s = size.f(), wide = 0;

@@ -14,9 +14,8 @@ public class ClickGuiModule extends Module {
     public final ColorSetting accent = add(new ColorSetting("Accent", "Highlight colour everywhere (Custom theme)", 0xFF6CBC7A)).visibleIf(() -> theme.is("Custom"));
     public final NumberSetting size = add(new NumberSetting("Menu size", "How big the menu is on screen", 1, 0.7, 1.5, 0.05));
     public final BoolSetting blur = add(new BoolSetting("Dim world", "Darken the game behind the GUI", true));
-    public final BoolSetting descriptions = add(new BoolSetting("Descriptions", "Help line at the bottom", true));
     public final BoolSetting animations = add(new BoolSetting("Animations", "Fades and slides in the menu", true));
-    public final dev.vantage.setting.BetaSwitch betaFeatures = add(new dev.vantage.setting.BetaSwitch("Beta features", "Unfinished features. They can be wrong, change or disappear. Applies at the next game start"));
+    public final dev.vantage.setting.BetaSwitch betaFeatures = add(new dev.vantage.setting.BetaSwitch("Beta features", "Unfinished features. They can be wrong, change or disappear. Applies at the next game start")).visibleIf(dev.vantage.core.Modules::anyBeta);
     public final dev.vantage.setting.InfoSetting betaRestart = add(new dev.vantage.setting.InfoSetting("Restart needed", "The switch above is saved, but the modules are only added when the game starts", () -> "Restart the game to apply")).visibleIf(dev.vantage.core.Modules::betaNeedsRestart);
     public final dev.vantage.setting.ActionSetting sendFeedback = add(new dev.vantage.setting.ActionSetting("Send feedback", "Write to the developer: only your text and the version numbers are sent, nothing about you", () -> mc.setScreen(new dev.vantage.gui.FeedbackScreen(mc.screen))));
     public final BoolSetting screens = add(new BoolSetting("Vantage screens", "Title, singleplayer and multiplayer screens in the menu's look; off = vanilla screens", true));
@@ -30,7 +29,7 @@ public class ClickGuiModule extends Module {
         String t = dev.vantage.core.Updater.state();
         return t.isEmpty() ? "no check yet" : t;
     }));
-    public final dev.vantage.setting.InfoSetting verifyBuild = add(new dev.vantage.setting.InfoSetting("Verify this build (beta)", "Your jar vs the latest release digest", dev.vantage.core.Updater::verifyLine));
+    public final dev.vantage.setting.InfoSetting verifyBuild = add(new dev.vantage.setting.InfoSetting("Verify this build", "Your jar vs the latest release digest", dev.vantage.core.Updater::verifyLine));
 
     /** One character that starts a client command in chat. The setting refuses a letter, a digit, a space and the slash, so a bad value never reaches {@link dev.vantage.core.command.CommandLine}. */
     public final dev.vantage.setting.TextSetting commandPrefix = add(new dev.vantage.setting.TextSetting("Command prefix", "The character that starts a client command in chat (default .). One character; not a letter, a digit, a space or /", ".") {
@@ -42,12 +41,12 @@ public class ClickGuiModule extends Module {
         }
     });
 
-    public final BoolSetting calm = add(new BoolSetting("Calm (beta)", "Beta: cosmetics stop flashing, pulsing and blinking and fade instead (low health, find pulse, hit marker, damage numbers, pay pop, kill effect, loot sparkle, pet hops, star twinkle)", false)).visibleIf(dev.vantage.core.Modules::betaUnlocked);
+    public final BoolSetting calm = add(new BoolSetting("Calm", "Cosmetics stop flashing, pulsing and blinking and fade instead (low health, find pulse, hit marker, damage numbers, pay pop, kill effect, loot sparkle, pet hops, star twinkle)", false)).withId("calm-beta");
 
-    /** Calm (beta) is on: only while beta is unlocked. */
+    /** Calm is on. */
     public static boolean calmOn() {
         var m = dev.vantage.core.Modules.get(ClickGuiModule.class);
-        return m != null && dev.vantage.core.Modules.betaUnlocked() && m.calm.on();
+        return m != null && m.calm.on();
     }
 
     @Override
@@ -68,9 +67,9 @@ public class ClickGuiModule extends Module {
                     if (why != null) r.error("The prefix was not changed: " + why);
                     else r.success("Commands now start with " + p + ". Type " + p + "help for the list, " + p + "prefix . to go back to the dot");
                 }));
-        add(new dev.vantage.setting.Header("About (beta)")).visibleIf(dev.vantage.core.Modules::betaUnlocked);
-        add(new dev.vantage.setting.ActionSetting("About this build (beta)", "Version, the running jar's short SHA-256, the config folder", () -> mc.setScreen(new dev.vantage.gui.AboutScreen(mc.screen)))).visibleIf(dev.vantage.core.Modules::betaUnlocked);
-        add(new dev.vantage.setting.ActionSetting("What's new (beta)", "The changelog bundled in this build (no web link)", () -> mc.setScreen(new dev.vantage.gui.ChangelogScreen(mc.screen)))).visibleIf(dev.vantage.core.Modules::betaUnlocked);
-        add(new dev.vantage.setting.ActionSetting("Welcome screen (beta)", "Open the first-run welcome again", () -> mc.setScreen(new dev.vantage.gui.WelcomeScreen(mc.screen)))).visibleIf(dev.vantage.core.Modules::betaUnlocked);
+        add(new dev.vantage.setting.Header("About"));
+        add(new dev.vantage.setting.ActionSetting("About this build", "Version, the running jar's short SHA-256, the config folder", () -> mc.setScreen(new dev.vantage.gui.AboutScreen(mc.screen))));
+        add(new dev.vantage.setting.ActionSetting("What's new", "The changelog bundled in this build (no web link)", () -> mc.setScreen(new dev.vantage.gui.ChangelogScreen(mc.screen))));
+        add(new dev.vantage.setting.ActionSetting("Welcome screen", "Open the first-run welcome again", () -> mc.setScreen(new dev.vantage.gui.WelcomeScreen(mc.screen))));
     }
 }

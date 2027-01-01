@@ -21,7 +21,7 @@ final class Cos {
         return mode.is("Theme") ? Theme.accent() : manual.argb();
     }
 
-    /** Calm (beta): every cosmetic that flashes, pulses or blinks asks this and fades instead. Only ever true while beta is unlocked. */
+    /** Calm: every cosmetic that flashes, pulses or blinks asks this and fades instead. */
     static boolean calm() {
         return dev.vantage.module.client.ClickGuiModule.calmOn();
     }

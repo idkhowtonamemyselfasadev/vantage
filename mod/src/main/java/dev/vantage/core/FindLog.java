@@ -7,8 +7,8 @@ import dev.vantage.core.util.Dims;
 import net.minecraft.client.Minecraft;
 
 /**
- * Find Log (beta): everything Base Finder and Stash Finder marked this session, newest last. Memory only, never saved, never sent.
- * Fed by {@code FindEvents.marked}; recording only happens while the Find Log module is on (and so only while beta is unlocked).
+ * Find Log: everything Base Finder and Stash Finder marked this session, newest last. Memory only, never saved, never sent.
+ * Fed by {@code FindEvents.marked}; recording only happens while the Find Log module is on.
  */
 public final class FindLog {
     private FindLog() {}
