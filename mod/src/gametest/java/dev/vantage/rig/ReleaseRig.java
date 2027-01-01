@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import com.mojang.authlib.GameProfile;
 import dev.vantage.core.Category;
@@ -181,7 +182,7 @@ public class ReleaseRig implements FabricClientGameTest {
             Config.load();
             Modules.get(Pet.class).setEnabled(false);
             Modules.get(ClickGuiModule.class).calm.reset();
-            WelcomeScreen.flip(Modules.get(SoundDetector.class));
+            check(!Modules.get(SoundDetector.class).isEnabled(), "Sound Detector is off again");
         });
         pass("Settings from 1.0.42 are taken over");
     }
@@ -226,15 +227,15 @@ public class ReleaseRig implements FabricClientGameTest {
         shot("release-menu-scanner");
         game.runOnClient(mc -> { ClickGui.showSettings(); mc.setScreen(new ClickGui()); });
         shot("release-menu-settings");
-        show(new AboutScreen(null), "release-about");
-        show(new ChangelogScreen(null), "release-changelog");
+        show(() -> new AboutScreen(null), "release-about");
+        show(() -> new ChangelogScreen(null), "release-changelog");
         pass("The screens draw");
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------------------
 
-    private void show(Screen screen, String name) {
-        game.setScreen(() -> screen);
+    private void show(Supplier<Screen> screen, String name) {
+        game.setScreen(screen);
         shot(name);
     }
 

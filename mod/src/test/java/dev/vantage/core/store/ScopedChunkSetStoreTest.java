@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import dev.vantage.core.Notices;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -31,6 +32,12 @@ class ScopedChunkSetStoreTest {
     private final AtomicReference<Scope.Place> where = new AtomicReference<>();
     private final long[] now = {0};
     private static final String OLD_PATTERN = "sky-protected/{server}_{dim}.json";
+
+    /** A save that is still queued must be done before JUnit deletes the folder it writes to. */
+    @AfterEach
+    void letTheWriterFinish() {
+        assertTrue(Stores.awaitWriter());
+    }
 
     @BeforeEach
     void clearNotices() {

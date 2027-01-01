@@ -15,6 +15,7 @@ import java.util.List;
 
 import com.google.gson.JsonObject;
 import dev.vantage.core.Notices;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -26,6 +27,12 @@ class RecordStoreTest {
     Path dir;
 
     private final long[] now = {0};
+
+    /** A save that is still queued must be done before JUnit deletes the folder it writes to. */
+    @AfterEach
+    void letTheWriterFinish() {
+        assertTrue(Stores.awaitWriter());
+    }
 
     @BeforeEach
     void clearNotices() {
