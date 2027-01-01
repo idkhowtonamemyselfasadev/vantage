@@ -171,7 +171,7 @@ public abstract class Module implements Events.Owner {
 
     /** The HUD is drawn category by category so that the screen corners stack in a stable order: client first, finder panels last. */
     private int hudPriority() {
-        return switch (category) { case CLIENT -> 4; case RENDER -> 3; case COSMETIC -> 2; case DONUT -> 1; default -> 0; };
+        return switch (category) { case CLIENT -> 4; case RENDER, COMBAT -> 3; case COSMETIC -> 2; case DONUT -> 1; default -> 0; };
     }
 
     private void subscribeHooks() {

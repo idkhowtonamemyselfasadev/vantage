@@ -40,6 +40,7 @@ public final class Icons {
             case "finder" -> { Ui.rr(g, 0.5f, 0.5f, 9, 9, 4.5f, 0, c); Ui.rr(g, 8.3f, 8.3f, 4.5f, 1.8f, 0.9f, c, 0); Ui.rr(g, 8.3f, 8.3f, 1.8f, 4.5f, 0.9f, c, 0); }
             case "render" -> { Ui.rr(g, 0, 2.5f, 13, 8, 4, 0, c); Ui.rr(g, 4.5f, 4.5f, 4, 4, 2, c, 0); }
             case "donut" -> { Ui.rr(g, 0.5f, 0.5f, 12, 12, 6, 0, c); Ui.rr(g, 3.5f, 3.5f, 6, 6, 3, 0, c); }
+            case "combat" -> { Ui.line(g, 1.5f, 1, 10.5f, 10, 1.4f, c); Ui.line(g, 11.5f, 1, 2.5f, 10, 1.4f, c); Ui.line(g, 7.5f, 11.5f, 12, 7, 1.4f, c); Ui.line(g, 5.5f, 11.5f, 1, 7, 1.4f, c); }
             case "client" -> { Ui.rr(g, 0.5f, 1.5f, 12, 10, 2.5f, 0, c); Ui.rect(g, 0.5f, 4.5f, 12, 1, c); Ui.rect(g, 2.5f, 2.5f, 1.5f, 1, c); }
             case "settings" -> { for (int i = 0; i < 3; i++) { Ui.rect(g, 0.5f, 2 + i * 4, 12, 1.2f, c); Ui.rr(g, i == 1 ? 8 : 3, 0.8f + i * 4, 3.4f, 3.4f, 1.7f, c, 0); } }
             case "keybinds" -> { Ui.rr(g, 0.5f, 2.5f, 12, 8, 2, 0, c); for (int i = 0; i < 3; i++) Ui.rect(g, 3 + i * 3, 5, 1.5f, 1.5f, c); Ui.rect(g, 3.5f, 7.8f, 6, 1.2f, c); }
