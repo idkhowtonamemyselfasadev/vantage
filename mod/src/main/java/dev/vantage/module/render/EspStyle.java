@@ -2,7 +2,6 @@ package dev.vantage.module.render;
 
 import dev.vantage.core.Category;
 import dev.vantage.core.Module;
-import dev.vantage.core.Modules;
 import dev.vantage.render.R3;
 import dev.vantage.render.RenderStyle;
 import dev.vantage.setting.BoolSetting;

@@ -8,13 +8,13 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: mod
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: mod
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -24,12 +24,32 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build, unit tests, formatting
         run: ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build
+          path: |
+            mod/build/libs/*.jar
+            mod/build/reports/**
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # the source as it is, and the finished jar the way a launcher starts it
+        run: [clientGameTest, prodGameTest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
       - name: Play the mod in a real game
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace
-      - name: Play the finished jar
-        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew prodGameTest --stacktrace
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ${{ matrix.run == 'clientGameTest' && 'runClientGameTest' || 'prodGameTest' }} --stacktrace
       - name: TEMP pictures in the log
         if: always()
         run: |
@@ -39,21 +59,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: combat-rig
+          name: ${{ matrix.run }}
           path: |
-            mod/build/libs/*.jar
-            mod/build/reports/**
-            mod/build/run/clientGameTest/screenshots/**
-            mod/build/run/clientGameTest/logs/**
-            mod/build/run/clientGameTest/crash-reports/**
-            mod/build/run/prodGameTest/screenshots/**
-            mod/build/run/prodGameTest/logs/**
-            mod/build/run/prodGameTest/crash-reports/**
+            mod/build/run/${{ matrix.run }}/screenshots/**
+            mod/build/run/${{ matrix.run }}/logs/**
+            mod/build/run/${{ matrix.run }}/crash-reports/**
   same-as-release:
     runs-on: ubuntu-24.04
+    defaults: {run: {working-directory: .}}
     steps:
       - uses: actions/checkout@v4
-        with: {ref: f941775, path: old}
+        with: {ref: f94177520fd8709aa974b9f375a01c76ba8d89f7, path: old}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '21'}
       - name: TEMP is the public source the whole release
