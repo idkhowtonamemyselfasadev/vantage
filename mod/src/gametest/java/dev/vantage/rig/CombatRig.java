@@ -49,6 +49,7 @@ public class CombatRig implements FabricClientGameTest {
             auraPicksItsTargets();
             auraTakesEveryMobByDefault();
             auraSkipsOnlyFriends();
+            auraMindsTheSweep();
             auraStopsAtWalls();
             auraWantsAWeapon();
             displays();
@@ -60,6 +61,7 @@ public class CombatRig implements FabricClientGameTest {
 
     private void auraPicksItsTargets() {
         arena();
+        run("item replace entity @a weapon.mainhand with iron_axe"); // no sweep, which would also reach the cow next to the target
         mob("husk", "front", 0.5, 2.8);
         mob("husk", "far", 0.5, 6.5);
         mob("husk", "behind", 0.5, -1.8);
@@ -97,12 +99,7 @@ public class CombatRig implements FabricClientGameTest {
     /** A second player that exists only on this client: who Kill Aura picks can be read there, the server never sees the hit land. */
     private void auraSkipsOnlyFriends() {
         arena();
-        game.runOnClient(mc -> {
-            RemotePlayer dummy = new RemotePlayer(mc.level, new GameProfile(UUID.nameUUIDFromBytes(DUMMY.getBytes(StandardCharsets.UTF_8)), DUMMY));
-            dummy.setId(DUMMY_ID);
-            dummy.setPos(0.5, -60, 2.5);
-            mc.level.addEntity(dummy);
-        });
+        dummy(0.5, 2.5);
         on(KillAura.class);
         game.waitTicks(5);
         check(game.computeOnClient(mc -> Modules.get(KillAura.class).info()) != null, "Kill Aura targets a player with the default settings");
@@ -115,6 +112,24 @@ public class CombatRig implements FabricClientGameTest {
         });
         off(KillAura.class);
         pass("Kill Aura attacks players but not friends");
+    }
+
+    private void auraMindsTheSweep() {
+        arena();
+        mob("husk", "beside", 0.5, 2.8);
+        dummy(1.3, 2.8);
+        game.runOnClient(mc -> Friends.toggle(DUMMY));
+        on(KillAura.class);
+        game.waitTicks(30);
+        hurt("beside", false, "a mob while a friend stands in the sword's sweep");
+        game.runOnClient(mc -> {
+            Friends.toggle(DUMMY);
+            mc.level.removeEntity(DUMMY_ID, Entity.RemovalReason.DISCARDED);
+        });
+        game.waitTicks(30);
+        hurt("beside", true, "the same mob once the friend is gone");
+        off(KillAura.class);
+        pass("Kill Aura waits when its sweep would hit a friend");
     }
 
     private void auraStopsAtWalls() {
@@ -227,6 +242,15 @@ public class CombatRig implements FabricClientGameTest {
 
     private void mob(String type, String tag, double x, double z) {
         run("summon " + type + " " + x + " -60 " + z + " {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"" + tag + "\"]}");
+    }
+
+    private void dummy(double x, double z) {
+        game.runOnClient(mc -> {
+            RemotePlayer dummy = new RemotePlayer(mc.level, new GameProfile(UUID.nameUUIDFromBytes(DUMMY.getBytes(StandardCharsets.UTF_8)), DUMMY));
+            dummy.setId(DUMMY_ID);
+            dummy.setPos(x, -60, z);
+            mc.level.addEntity(dummy);
+        });
     }
 
     private void run(String command) {

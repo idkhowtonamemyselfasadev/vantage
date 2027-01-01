@@ -36,6 +36,8 @@ public class KillAura extends Module {
     public final BoolSetting weapon = add(new BoolSetting("Only with a weapon", "Wait until you hold a sword, axe, mace or trident", true));
     public final BoolSetting sight = add(new BoolSetting("Line of sight", "Leave targets behind blocks alone", true));
 
+    public final BoolSetting sweep = add(new BoolSetting("Mind the sweep", "With a sword, wait while a friend or your pet stands so close to the target that the sweep would hit them too", true));
+
     private LivingEntity target;
 
     public KillAura() {
@@ -62,6 +64,7 @@ public class KillAura extends Module {
 
     private LivingEntity pick() {
         double reach = Math.min(range.get(), mc.player.entityInteractionRange());
+        boolean sweeps = sweep.on() && mc.player.getMainHandItem().is(ItemTags.SWORDS);
         boolean byHealth = priority.is("Lowest health");
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
@@ -69,6 +72,7 @@ public class KillAura extends Module {
             if (!(e instanceof LivingEntity l) || !wanted(l)) continue;
             double d = distance(l);
             if (d > reach || !inView(l) || sight.on() && !mc.player.hasLineOfSight(l)) continue;
+            if (sweeps && sweepHitsSpared(l)) continue;
             double score = byHealth ? l.getHealth() + l.getAbsorptionAmount() : d;
             if (score < bestScore) {
                 bestScore = score;
@@ -80,9 +84,21 @@ public class KillAura extends Module {
 
     private boolean wanted(LivingEntity e) {
         if (e == mc.player || !e.isAlive() || e instanceof ArmorStand || !e.isAttackable() || e.isPassengerOfSameVehicle(mc.player)) return false;
-        if (e instanceof Player p) return players.on() && !p.isSpectator() && !p.isCreative() && !Friends.is(p);
-        if (e instanceof TamableAnimal t && t.isOwnedBy(mc.player)) return false;
+        if (e instanceof Player p) return players.on() && !p.isSpectator() && !p.isCreative() && !spared(p);
+        if (spared(e)) return false;
         return e instanceof Enemy ? hostile.on() : passive.on();
+    }
+
+    /** Friends and your own pets. */
+    private boolean spared(Entity e) {
+        return e instanceof Player p ? Friends.is(p) : e instanceof TamableAnimal t && t.isOwnedBy(mc.player);
+    }
+
+    /** A sword's sweep also hits what stands within a block of the target (the box the game itself uses). */
+    private boolean sweepHitsSpared(LivingEntity victim) {
+        AABB area = victim.getBoundingBox().inflate(1, 0.25, 1);
+        for (Entity e : mc.level.entitiesForRendering()) if (e != mc.player && e != victim && spared(e) && e.getBoundingBox().intersects(area)) return true;
+        return false;
     }
 
     private double distance(Entity e) {
