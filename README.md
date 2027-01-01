@@ -45,11 +45,14 @@ useful here. Some comments and test hooks in the source still mention the rig cl
 
 ## Comparing your build with the release jar
 
-A build from this tree is not byte-identical to the release jar: besides the licence field, the public source replaces two
-server addresses with placeholders (`core/Presence.java`: the presence service, `gui/VantageTitleScreen.java`: the quick
-join button) and empties one default folder setting. So in a build of your own, Presence and the quick join button do not
-reach a real server until you put an address in. To check a release, compare the download's SHA-256 with the one GitHub
-shows for the release asset.
+A build from this tree is not byte-identical to the release jar: the public source has placeholders for two server addresses
+(`core/Presence.java`: the presence service, `gui/VantageTitleScreen.java`: the quick join button). So in a build of your own,
+Presence and the quick join button do not reach a real server until you put an address in. To check a release, compare the
+download's SHA-256 with the one GitHub shows for the release asset.
+
+Since 1.1.0 the release jar is built from this tree by the `draft-release` workflow (`.github/workflows/release.yml`). It puts the
+two addresses in, runs the tests and the in-game check on that jar, and leaves it as a draft release. The notes come from
+`.github/release-notes/<version>.md`.
 
 ## The presence server is not included
 

@@ -50,12 +50,6 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ${{ matrix.run == 'clientGameTest' && 'runClientGameTest' || 'prodGameTest' }} --stacktrace
-      - name: TEMP pictures in the log
-        if: always()
-        run: |
-          sudo apt-get install -y -qq imagemagick > /dev/null
-          for d in clientGameTest prodGameTest; do for f in build/run/$d/screenshots/*.png; do [ -f "$f" ] || continue
-            echo "@@PIC $d-$(basename $f .png)"; convert "$f" -quality 70 jpg:- | base64 -w 0; echo; echo "@@END"; done; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
