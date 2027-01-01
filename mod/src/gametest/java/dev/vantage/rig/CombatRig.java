@@ -191,10 +191,11 @@ public class CombatRig implements FabricClientGameTest {
         game.waitTicks(15);
         check(offhandIs(Items.TOTEM_OF_UNDYING), "Auto Totem replaces a shield in the offhand");
         check(count(Items.SHIELD) == 1, "the shield is kept");
-        run("damage @a 1000");
+        run("damage @p 1000");
         game.waitTicks(15);
         check(server.computeOnServer(s -> player(s).isAlive()), "the totem saved the player");
         check(offhandIs(Items.TOTEM_OF_UNDYING), "the next totem, from the hotbar, follows after a pop");
+        check(count(Items.TOTEM_OF_UNDYING) == 1, "one of the two totems was used up");
         int pops = game.computeOnClient(mc -> Modules.get(TotemCounter.class).popsOf(mc.player));
         check(pops == 1, "Totem Counter counted one pop, got " + pops);
         game.takeScreenshot("combat-totem-pop");
@@ -210,7 +211,7 @@ public class CombatRig implements FabricClientGameTest {
         run("item replace entity @a inventory.0 with totem_of_undying");
         game.waitTicks(15);
         check(!offhandIs(Items.TOTEM_OF_UNDYING), "with full health the totem stays in the inventory");
-        run("damage @a 12");
+        run("damage @p 12");
         game.waitTicks(15);
         check(offhandIs(Items.TOTEM_OF_UNDYING), "at low health the totem goes to the offhand");
         off(AutoTotem.class);
