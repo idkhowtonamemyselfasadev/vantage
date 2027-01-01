@@ -1,6 +1,11 @@
 package dev.vantage.rig;
 
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
 import dev.vantage.core.Category;
+import dev.vantage.core.Friends;
 import dev.vantage.core.Module;
 import dev.vantage.core.Modules;
 import dev.vantage.gui.ClickGui;
@@ -14,6 +19,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,6 +31,9 @@ import net.minecraft.world.item.Items;
  * Every "it leaves this alone" check has a partner in the same scene that is hit, so that a module that does nothing cannot pass.
  */
 public class CombatRig implements FabricClientGameTest {
+    private static final String DUMMY = "RigDummy";
+    private static final int DUMMY_ID = 1_000_000;
+
     private ClientGameTestContext game;
     private TestServerContext server;
 
@@ -38,6 +47,8 @@ public class CombatRig implements FabricClientGameTest {
             run("tp @a 0.5 -60 0.5 0 0"); // on the grass of the flat world, looking along +z
 
             auraPicksItsTargets();
+            auraTakesEveryMobByDefault();
+            auraSkipsOnlyFriends();
             auraStopsAtWalls();
             auraWantsAWeapon();
             displays();
@@ -54,6 +65,7 @@ public class CombatRig implements FabricClientGameTest {
         mob("husk", "behind", 0.5, -1.8);
         mob("cow", "cow", 2, 2);
         on(KillAura.class);
+        game.runOnClient(mc -> Modules.get(KillAura.class).passive.set(false));
         game.waitTicks(30);
         hurt("front", true, "a hostile mob in range and in view");
         hurt("far", false, "a mob out of range");
@@ -70,6 +82,39 @@ public class CombatRig implements FabricClientGameTest {
         check(left > 0, "the mob is still alive, so that the next check means something");
         check(health("behind") == left, "nothing is hit while Kill Aura is off");
         pass("Kill Aura picks the right targets");
+    }
+
+    private void auraTakesEveryMobByDefault() {
+        arena();
+        mob("cow", "cow", 0.5, 2.5);
+        on(KillAura.class);
+        game.waitTicks(30);
+        hurt("cow", true, "an animal with the default settings");
+        off(KillAura.class);
+        pass("Kill Aura attacks every kind of mob by default");
+    }
+
+    /** A second player that exists only on this client: who Kill Aura picks can be read there, the server never sees the hit land. */
+    private void auraSkipsOnlyFriends() {
+        arena();
+        game.runOnClient(mc -> {
+            RemotePlayer dummy = new RemotePlayer(mc.level, new GameProfile(UUID.nameUUIDFromBytes(DUMMY.getBytes(StandardCharsets.UTF_8)), DUMMY));
+            dummy.setId(DUMMY_ID);
+            dummy.setPos(0.5, -60, 2.5);
+            mc.level.addEntity(dummy);
+        });
+        on(KillAura.class);
+        game.waitTicks(5);
+        check(game.computeOnClient(mc -> Modules.get(KillAura.class).info()) != null, "Kill Aura targets a player with the default settings");
+        game.runOnClient(mc -> Friends.toggle(DUMMY));
+        game.waitTicks(5);
+        check(game.computeOnClient(mc -> Modules.get(KillAura.class).info()) == null, "Kill Aura leaves the same player alone as a friend");
+        game.runOnClient(mc -> {
+            Friends.toggle(DUMMY);
+            mc.level.removeEntity(DUMMY_ID, Entity.RemovalReason.DISCARDED);
+        });
+        off(KillAura.class);
+        pass("Kill Aura attacks players but not friends");
     }
 
     private void auraStopsAtWalls() {

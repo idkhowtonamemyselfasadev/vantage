@@ -31,8 +31,8 @@ public class KillAura extends Module {
     public final NumberSetting charge = add(new NumberSetting("Charge", "How charged the attack must be, in percent (100 = full damage)", 100, 50, 100, 5));
     public final ModeSetting priority = add(new ModeSetting("Priority", "Who comes first when several are in range", "Nearest", "Nearest", "Lowest health"));
     public final BoolSetting hostile = add(new BoolSetting("Hostile mobs", "Attack monsters", true));
-    public final BoolSetting passive = add(new BoolSetting("Other mobs", "Attack animals, villagers and every other mob", false));
-    public final BoolSetting players = add(new BoolSetting("Players", "Attack players who are not your friends", false));
+    public final BoolSetting passive = add(new BoolSetting("Other mobs", "Attack animals, villagers and every other mob, except your own pets", true));
+    public final BoolSetting players = add(new BoolSetting("Players", "Attack players who are not your friends", true));
     public final BoolSetting weapon = add(new BoolSetting("Only with a weapon", "Wait until you hold a sword, axe, mace or trident", true));
     public final BoolSetting sight = add(new BoolSetting("Line of sight", "Leave targets behind blocks alone", true));
 
