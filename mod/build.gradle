@@ -64,7 +64,7 @@ java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
 }
 
-// The combat rig (src/gametest): a second mod that plays the combat modules in a real singleplayer world. It is never part of the jar.
+// The rig (src/gametest): a second mod that plays Vantage in a real singleplayer world. It is never part of the jar.
 // `./gradlew runClientGameTest` runs it (without a screen: `xvfb-run -a ./gradlew runClientGameTest`); pictures go to build/run/clientGameTest/screenshots.
 fabricApi {
     configureTests {
@@ -79,6 +79,30 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     vmArgs '-Dvantage.ui=true'
     // Fabric's packet synchronizer can hang the login on GitHub's machines (docs.fabricmc.net, Automated Testing); the rig waits in ticks instead
     vmArgs '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+}
+
+// `./gradlew prodGameTest` plays the same rig on the finished jar, outside the development environment: names are remapped there, which is
+// where a hook that works in development can still break.
+tasks.register('rigJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'rig-dev'
+    destinationDirectory = layout.buildDirectory.dir('rig')
+}
+tasks.register('remapRigJar', net.fabricmc.loom.task.RemapJarTask) {
+    inputFile = tasks.named('rigJar').flatMap { it.archiveFile }
+    classpath.from(sourceSets.gametest.compileClasspath)
+    addNestedDependencies = false
+    archiveClassifier = 'rig'
+    destinationDirectory = layout.buildDirectory.dir('rig')
+}
+dependencies {
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+tasks.register('prodGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(tasks.named('remapRigJar'))
+    runDir = layout.buildDirectory.dir('run/prodGameTest')
+    useXVFB = false // the caller brings the screen, as for runClientGameTest
+    jvmArgs.addAll('-Dfabric.client.gametest', '-Dfabric.client.gametest.disableNetworkSynchronizer=true', '-Dvantage.ui=true')
 }
 
 // Formatting rules that a machine can check (STYLE.md has the rest). Lines are not re-wrapped: see DECISIONS.md.

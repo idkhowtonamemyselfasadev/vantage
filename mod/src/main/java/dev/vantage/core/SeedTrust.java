@@ -7,12 +7,8 @@ package dev.vantage.core;
  * there is only a list of candidates.
  */
 public final class SeedTrust {
-    /** Beta: the Seed Cracker panel is this wide (it was 170). */
+    /** The Seed Cracker panel is this wide (it was 170). */
     public static final float PANEL_W = 200f;
-
-    public static float panelWidth(float legacy) {
-        return Modules.betaUnlocked() ? PANEL_W : legacy;
-    }
 
     public static final String LABEL = "unverified on this server";
 

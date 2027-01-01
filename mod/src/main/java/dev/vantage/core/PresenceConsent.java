@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import dev.vantage.module.client.ClickGuiModule;
 
 /**
- * Presence asks first (beta). The answer to the one-time question lives in config/vantage/presence-answer ("yes" or "no"); no file
+ * Presence asks first. The answer to the one-time question lives in config/vantage/presence-answer ("yes" or "no"); no file
  * means the question was never answered, and then Presence sends nothing at all, also on installs whose config still says
  * Presence = on from the old default. The Settings switch is the same answer: flipping it writes it.
  */

@@ -13,7 +13,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Beta: the session list of finder marks, newest first. A click on a row copies its coordinates. Same window as Friends. */
+/** The session list of finder marks, newest first. A click on a row copies its coordinates. Same window as Friends. */
 public class FindLogScreen extends Screen {
     private static final float W = 560, H = 480, ROW = 30, GAP = 6, PAD = 24, TOP = 78;
     private final Screen parent;

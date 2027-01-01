@@ -94,7 +94,6 @@ public class DigBurst extends Module {
 
     public DigBurst() {
         super("Dig Burst", "Shards, sparks, dust and a ring fly out of the block face you break, ores in their own colour", Category.COSMETIC);
-        beta();
     }
 
     public static DigBurst active() {

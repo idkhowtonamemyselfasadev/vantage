@@ -40,18 +40,18 @@ public abstract class Module implements Events.Owner {
     public final List<Setting<?>> settings = new ArrayList<>();
     /** A scanner living inside this module: runs while this module and its switch are both on. */
     public record Part(dev.vantage.setting.BoolSetting toggle, Module module, dev.vantage.setting.BoolSetting hand, java.util.concurrent.atomic.AtomicBoolean cameBackAsWith) {
-        /** Beta part states: OFF, WITH (starts when the owner does), HAND (runs on its own, owner on or off). Without the beta unlock only toggle counts, as always. */
+        /** Part states: OFF, WITH (starts when the owner does), HAND (runs on its own, owner on or off). */
         public enum State { OFF, WITH, HAND }
 
         public boolean handOn() {
-            return Modules.betaUnlocked() && hand.on() && !Panic.active() && !Modules.paused(); // Panic and the master switch stop it without losing the flag
+            return hand.on() && !Panic.active() && !Modules.paused(); // Panic and the master switch stop it without losing the flag
         }
 
         public State state() {
-            return Modules.betaUnlocked() && hand.on() ? State.HAND : toggle.on() ? State.WITH : State.OFF;
+            return hand.on() ? State.HAND : toggle.on() ? State.WITH : State.OFF;
         }
 
-        /** The kept key (beta): running (with or by hand) -> off; off -> the state it had before, by hand when there is none. */
+        /** The kept key: running (with or by hand) -> off; off -> the state it had before, by hand when there is none. */
         public void keyToggle() {
             if (Panic.active() || Modules.paused()) return;
             State s = state();
@@ -60,7 +60,7 @@ public abstract class Module implements Events.Owner {
             else { toggle.set(true); hand.set(true); }
         }
 
-        /** Click order in the menu (beta): off, with the owner, by hand, off. */
+        /** Click order in the menu: off, with the owner, by hand, off. */
         public void cycle() {
             if (Panic.active() || Modules.paused()) return; // nothing is started while Panic or the master switch has everything off
             if (hand.on()) { hand.set(false); toggle.set(false); }
@@ -370,7 +370,7 @@ public abstract class Module implements Events.Owner {
 
     /** Set by the rigs around a screenshot: the module keeps its state but every hook sees it as off, so the picture shows one feature only. */
     public boolean muted;
-    /** Beta part that used to be a module of its own (Sound Detector): its old saved switch is kept while it is a part, so going back to locked does not switch it on. */
+    /** A part that used to be a module of its own (Sound Detector): its old saved switch is kept while it is a part, so going back to a version before 1.1.0 does not switch it on. */
     public boolean keepsStandalone;
     public boolean standaloneEnabled;
 
@@ -429,22 +429,21 @@ public abstract class Module implements Events.Owner {
 
     public <M extends Module> M part(dev.vantage.setting.BoolSetting toggle, M m) {
         m.owner = this;
-        // saved like any setting, never shown as a row: the part card in the menu is the control (beta)
+        // saved like any setting, never shown as a row: the part card in the menu is the control
         dev.vantage.setting.BoolSetting hand = add(new dev.vantage.setting.BoolSetting(toggle.name + " (by hand)", "Runs by itself, whether " + name + " is on or not", false)).visibleIf(() -> false);
-        hand.storedIf(Modules::betaUnlocked);
         parts.add(new Part(toggle, m, hand, new java.util.concurrent.atomic.AtomicBoolean(false)));
         toggle.onChange(this::syncParts);
         hand.onChange(this::syncParts);
         return m;
     }
 
-    /** Beta: one of this module's scanners is running by hand (so it shows as active even while this module is off). */
+    /** One of this module's scanners is running by hand (so it shows as active even while this module is off). */
     public boolean hasHandRunning() {
         for (Part p : parts) if (p.handOn() && p.module.isEnabled()) return true;
         return false;
     }
 
-    /** Beta: this is a part that runs by hand while its owner is off, so it gets its own line in the Module List. */
+    /** This is a part that runs by hand while its owner is off, so it gets its own line in the Module List. */
     public boolean aloneByHand() {
         if (owner == null || owner.isEnabled()) return false;
         for (Part p : owner.parts) if (p.module == this && p.handOn() && isEnabled()) return true;

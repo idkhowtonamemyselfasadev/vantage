@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.vantage.core.Keys;
+import dev.vantage.core.Module;
 import dev.vantage.core.Modules;
 import dev.vantage.core.Presence;
 import dev.vantage.core.Ui;
@@ -17,7 +18,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * First-run welcome (beta). The real menu key, three modules to begin with (a click switches one), a plain warning that clients like
+ * First-run welcome. The real menu key, three modules to begin with (a click switches one), a plain warning that clients like
  * this can get you banned, and what the client sends with where to switch it off. Same window as Friends and Find Log.
  */
 public class WelcomeScreen extends Screen {
@@ -38,6 +39,17 @@ public class WelcomeScreen extends Screen {
     public static String menuKey() {
         var gui = Modules.get(ClickGuiModule.class);
         return gui == null ? "?" : Keys.name(gui.bind);
+    }
+
+    /** Switches a starter module. A scanner of Base Finder goes through its part switches (by hand while Base Finder is off), or the next start would forget it. */
+    public static void flip(Module m) {
+        if (m.owner == null) { m.toggle(); return; }
+        for (Module.Part p : m.owner.parts) {
+            if (p.module() != m) continue;
+            boolean start = !m.isEnabled();
+            p.toggle().set(start);
+            p.hand().set(start && !m.owner.isEnabled());
+        }
     }
 
     private float x0() { return (Ui.W() - W) / 2; }
@@ -75,9 +87,6 @@ public class WelcomeScreen extends Screen {
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
         Ui.serif(g, "Welcome to Vantage", cx, y + 22, Ui.TEXT, 2f, false);
         lines.add("Welcome to Vantage");
-        float tw = Ui.width("BETA", 0.66f, false) + 10;
-        Ui.rr(g, x + W - PAD - tw, y + 28, tw, 12, 6, Ui.fade(Ui.ACCENT, 0.18f), Ui.fade(Ui.ACCENT, 0.7f));
-        Ui.text(g, "BETA", x + W - PAD - tw + 5, y + 31, Ui.ACCENT, 0.66f, false);
 
         float ry = y + 66;
         Ui.rr(g, cx, ry, cw, 40, 8, 0x40101522, Ui.CARD_LINE);
@@ -93,7 +102,7 @@ public class WelcomeScreen extends Screen {
                 {"Sound Detector", "Finds farms, storage and hidden players from the sounds the server sends you."}};
         for (String[] m : start) {
             var mod = Modules.byName(m[0]);
-            if (mod != null) row(g, cx, ry, cw, m[0], m[1], mod.on(), "mod:" + m[0], mod::toggle, fx, fy);
+            if (mod != null) row(g, cx, ry, cw, m[0], m[1], mod.on(), "mod:" + m[0], () -> flip(mod), fx, fy);
             ry += 42;
         }
         ry += 4;

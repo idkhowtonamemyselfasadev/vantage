@@ -29,7 +29,6 @@ public class FindPulse extends Module {
 
     public FindPulse() {
         super("Find Pulse", "A sonar ring and a soft edge flash when a finder marks something new", Category.COSMETIC);
-        beta();
     }
 
     public static FindPulse active() {

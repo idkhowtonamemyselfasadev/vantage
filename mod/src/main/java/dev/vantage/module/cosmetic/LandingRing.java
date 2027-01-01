@@ -30,7 +30,6 @@ public class LandingRing extends Module {
 
     public LandingRing() {
         super("Landing Ring", "An impact ring where you land, bigger the further you fell", Category.COSMETIC);
-        beta();
     }
 
     public static LandingRing active() {

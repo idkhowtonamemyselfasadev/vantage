@@ -20,7 +20,6 @@ public class FastXp extends Module {
 
     public FastXp() {
         super("Fast XP", "Throws experience bottles faster while you hold the use key. Servers can see the faster rate and may punish it", Category.CLIENT);
-        beta();
     }
 
     /** The module while it is on, else null. */

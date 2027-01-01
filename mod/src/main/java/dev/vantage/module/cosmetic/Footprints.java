@@ -53,7 +53,6 @@ public class Footprints extends Module {
 
     public Footprints() {
         super("Footprints", "A soft glowing trail on the ground behind you", Category.COSMETIC);
-        beta();
     }
 
     @Override

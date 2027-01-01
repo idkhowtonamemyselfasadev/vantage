@@ -149,7 +149,7 @@ public final class Profiles {
             if (global(m)) continue;
             JsonObject o = new JsonObject();
             if (m.owner == null && !momentary(m)) o.addProperty("enabled", paused ? Modules.pausedList().contains(m.name) : m.isEnabled());
-            else if (m.keepsStandalone && m.owner != null && Modules.betaUnlocked()) { // the part also writes the standalone switch an old or locked client reads
+            else if (m.keepsStandalone && m.owner != null) { // the part also writes the standalone switch a client before 1.1.0 reads
                 for (Module.Part p : m.owner.parts) if (p.module() == m) o.addProperty("enabled", p.state() != Module.Part.State.OFF);
             }
             JsonObject s = new JsonObject();
@@ -194,7 +194,7 @@ public final class Profiles {
             JsonElement en = o.get("enabled");
             if (m.owner == null && !momentary(m) && en != null && en.isJsonPrimitive()) want.put(m, en.getAsBoolean());
         }
-        if (Modules.betaUnlocked()) Config.migratePart(mods); // a profile from a locked client has Sound Detector's old switch and no part state
+        Config.migratePart(mods); // a profile from before 1.1.0 has Sound Detector's old switch and no part state
         boolean paused = Modules.paused();
         if (!paused) for (var w : want.entrySet()) if (!w.getValue()) w.getKey().setEnabled(false);
         for (var f : found.entrySet()) {

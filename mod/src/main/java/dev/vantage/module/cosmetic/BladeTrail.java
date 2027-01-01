@@ -33,7 +33,6 @@ public class BladeTrail extends Module {
 
     public BladeTrail() {
         super("Blade Trail", "A short arc that follows your sword swing", Category.COSMETIC);
-        beta();
     }
 
     @Override

@@ -2,7 +2,6 @@ package dev.vantage.module.render;
 
 import dev.vantage.core.Category;
 import dev.vantage.core.Module;
-import dev.vantage.core.Modules;
 import dev.vantage.render.R3;
 import dev.vantage.render.RenderStyle;
 import dev.vantage.setting.BoolSetting;
@@ -38,16 +37,16 @@ public class EspStyle extends Module {
     public final BoolSetting labelBacking = add(new BoolSetting("Label backing", "A small dark pill behind world labels (off: plain text with a shadow)", true));
     public final NumberSetting labelRange = add(new NumberSetting("Label range", "Labels fade out over the last third of this distance and are gone past it", 512, 64, 1024, 32));
 
-    // ---- Declutter (BETA): only exists while beta is unlocked, see README "Declutter (beta)" ----
-    public final dev.vantage.setting.Header declutterHead = add(new dev.vantage.setting.Header("Declutter (beta)")).visibleIf(Modules::betaUnlocked);
-    public final BoolSetting declutter = add(new BoolSetting("Declutter", "Beta: touching boxes of one kind become one outline with a count, at most Max boxes and Max labels draw, labels never overlap, far ones fade", true)).visibleIf(Modules::betaUnlocked);
-    public final BoolSetting groupBoxes = add(new BoolSetting("Group boxes", "Touching marks of one kind share one outline and one label (\"32 chests\")", true)).visibleIf(() -> Modules.betaUnlocked() && declutter.on());
-    public final dev.vantage.setting.ModeSetting groupShape = add(new dev.vantage.setting.ModeSetting("Group shape", "Outline follows the real outline of the cluster (L-shapes stay L-shaped); Box is the plain box round it", "Outline", "Outline", "Box")).visibleIf(() -> Modules.betaUnlocked() && declutter.on() && groupBoxes.on());
-    public final BoolSetting groupFillSet = add(new BoolSetting("Group fill", "A translucent fill on group outlines (off: outline only, so groups do not stack into slabs)", false)).visibleIf(() -> Modules.betaUnlocked() && declutter.on() && groupBoxes.on());
-    public final NumberSetting groupMin = add(new NumberSetting("Group from", "A cluster needs at least this many marks to become one outline", 3, 2, 12, 1)).visibleIf(() -> Modules.betaUnlocked() && declutter.on() && groupBoxes.on());
-    public final NumberSetting maxBoxes = add(new NumberSetting("Max boxes", "Most separate boxes (groups count as one) drawn at once, nearest first; the rest fold into \"+N more\"", 40, 10, 300, 5)).visibleIf(() -> Modules.betaUnlocked() && declutter.on());
-    public final NumberSetting maxLabels = add(new NumberSetting("Max labels", "Most world labels drawn at once; the less important of two that would overlap is hidden", 24, 5, 100, 1)).visibleIf(() -> Modules.betaUnlocked() && declutter.on());
-    public final BoolSetting farLabels = add(new BoolSetting("Fade far labels", "Labels past about 40 blocks fade towards half strength", true)).visibleIf(() -> Modules.betaUnlocked() && declutter.on());
+    // ---- Declutter ----
+    public final dev.vantage.setting.Header declutterHead = add(new dev.vantage.setting.Header("Crowded places"));
+    public final BoolSetting declutter = add(new BoolSetting("Declutter", "Touching boxes of one kind become one outline with a count, at most Max boxes and Max labels draw, labels never overlap, far ones fade", true));
+    public final BoolSetting groupBoxes = add(new BoolSetting("Group boxes", "Touching marks of one kind share one outline and one label (\"32 chests\")", true)).visibleIf(() -> declutter.on());
+    public final dev.vantage.setting.ModeSetting groupShape = add(new dev.vantage.setting.ModeSetting("Group shape", "Outline follows the real outline of the cluster (L-shapes stay L-shaped); Box is the plain box round it", "Outline", "Outline", "Box")).visibleIf(() -> declutter.on() && groupBoxes.on());
+    public final BoolSetting groupFillSet = add(new BoolSetting("Group fill", "A translucent fill on group outlines (off: outline only, so groups do not stack into slabs)", false)).visibleIf(() -> declutter.on() && groupBoxes.on());
+    public final NumberSetting groupMin = add(new NumberSetting("Group from", "A cluster needs at least this many marks to become one outline", 3, 2, 12, 1)).visibleIf(() -> declutter.on() && groupBoxes.on());
+    public final NumberSetting maxBoxes = add(new NumberSetting("Max boxes", "Most separate boxes (groups count as one) drawn at once, nearest first; the rest fold into \"+N more\"", 40, 10, 300, 5)).visibleIf(() -> declutter.on());
+    public final NumberSetting maxLabels = add(new NumberSetting("Max labels", "Most world labels drawn at once; the less important of two that would overlap is hidden", 24, 5, 100, 1)).visibleIf(() -> declutter.on());
+    public final BoolSetting farLabels = add(new BoolSetting("Fade far labels", "Labels past about 40 blocks fade towards half strength", true)).visibleIf(() -> declutter.on());
 
     /** The one outline weight (before the global Line width) and the one fill pair, in alpha bytes: fill alone / next to an outline. */
     public static final float WEIGHT = 1.4f;
@@ -74,8 +73,8 @@ public class EspStyle extends Module {
     public static float lineScale() { return live() ? instance.lines.f() : 1f; }
     public static boolean fillsFade() { return live() && instance.fade.on() && instance.fillsFade.on(); }
     public static boolean depth() { return live() && instance.depth.on(); }
-    /** Declutter is on: ESP Style is on, beta is unlocked and the switch is on. With beta locked this is always false, so nothing below it ever runs. */
-    public static boolean declutter() { return live() && Modules.betaUnlocked() && instance.declutter.on(); }
+    /** Declutter is on: ESP Style is on and the switch is on. */
+    public static boolean declutter() { return live() && instance.declutter.on(); }
     public static boolean groupBoxes() { return declutter() && instance.groupBoxes.on(); }
     public static boolean groupOutline() { return declutter() && instance.groupShape.is("Outline"); }
     public static boolean groupFill() { return declutter() && instance.groupFillSet.on(); }

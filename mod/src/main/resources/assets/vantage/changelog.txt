@@ -1,5 +1,30 @@
 What's new in Vantage
 
+VERSION 1.1.0
+For Minecraft 1.21.11 on Fabric. Needs Fabric API. Put the jar in your mods folder.
+
+The beta is over: everything that was hidden behind "Beta features" is now in the client for everybody. All new modules start switched off.
+
+New: Combat
+- Kill Aura: attacks targets near you by itself, skips friends and your own pets.
+- Auto Totem: keeps a totem of undying in your offhand.
+- Attack Cooldown, Hit Reach and Totem Counter show what their names say.
+
+Out of beta
+- Cosmetic: Pet, Dig Burst, Footprints, Landing Ring, Blade Trail, Damage Numbers, Kill Effect, Loot Sparkle, Pay Pop, Find Pulse.
+- Client: Panic Key, Streamer Mode, Find Log, Frame Budget, Fast XP, Vantage Online.
+- Render: Free Look.
+- Calm: a switch in Settings that makes cosmetics fade instead of flash.
+- A welcome screen on a new install, and About and What's new pages in Settings.
+
+Changed for everybody
+- Base Finder scores bases in a new way, keeps your finds per server, and by default only pings for farms. Switch the other pings on under Base Finder > Ping for, or go back with Scoring v2 off.
+- Sound Detector is now a scanner on Base Finder's page. It can still run by itself: click it until it says by hand.
+- ESP Style joins touching boxes into one outline with a count. Switch it off with Declutter.
+- The menu has more room. Rest the mouse on a long description to read all of it; the help line at the bottom is gone.
+
+Kill Aura, Auto Totem and Fast XP act for you. Many servers forbid that and ban for it; nothing here hides them.
+
 VERSION 1.0.5
 For Minecraft 1.21.11 on Fabric. Needs Fabric API. Put the jar in your mods folder.
 
@@ -30,8 +55,3 @@ Changed
 - The FOV slider in the options screen works again while Custom FOV is on
 
 Automation modules (RTP Loop, Macro) send commands for you. Servers can mute or ban for that; use them at your own risk.
-
-BETA (only visible with beta unlocked)
-- Declutter: touching boxes become one outline with a count, with caps on boxes and labels (ESP Style).
-- Find Log, a first-run welcome screen, menu polish, Calm switch, Frame Budget, presets and this About screen.
-Nothing in the beta list is final until it has been tried and promoted.

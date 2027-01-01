@@ -54,7 +54,7 @@ public final class Perf {
         return v == null ? 0 : v[1];
     }
 
-    /** Frame Budget (beta) switches this on: a smoothed ms per frame per module is kept for the Active tab and the hint. */
+    /** Frame Budget switches this on: a smoothed ms per frame per module is kept for the Active tab and the hint. */
     public static volatile boolean track;
     private static final Map<String, double[]> EMA = new HashMap<>();
 
