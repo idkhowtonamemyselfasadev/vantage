@@ -450,6 +450,11 @@ public class ClickGui extends Screen {
         for (int i = 0; i < rows.size(); i++) Ui.text(g, rows.get(i), x + 8, y + 6 + 12 * i, Ui.TEXT, 0.82f, false);
     }
 
+    /** Rig: the tip of the last frame, or null. */
+    public String shownTip() {
+        return tip;
+    }
+
     private static final float TIP_W = 360;
     private static final long REST_MS = 400;
     private Object restOn;

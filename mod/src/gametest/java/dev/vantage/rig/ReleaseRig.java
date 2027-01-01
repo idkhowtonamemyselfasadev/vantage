@@ -21,6 +21,7 @@ import dev.vantage.gui.ChangelogScreen;
 import dev.vantage.gui.ClickGui;
 import dev.vantage.gui.WelcomeScreen;
 import dev.vantage.module.client.ClickGuiModule;
+import dev.vantage.module.client.FrameBudget;
 import dev.vantage.module.client.PanicKey;
 import dev.vantage.module.combat.KillAura;
 import dev.vantage.module.cosmetic.DamageNumbers;
@@ -227,9 +228,22 @@ public class ReleaseRig implements FabricClientGameTest {
         shot("release-menu-scanner");
         game.runOnClient(mc -> { ClickGui.showSettings(); mc.setScreen(new ClickGui()); });
         shot("release-menu-settings");
+        longDescription();
         show(() -> new AboutScreen(null), "release-about");
         show(() -> new ChangelogScreen(null), "release-changelog");
         pass("The screens draw");
+    }
+
+    /** A description that is cut off comes up whole once the mouse rests on its card. */
+    private void longDescription() {
+        game.runOnClient(mc -> { ClickGui.show(Category.CLIENT); mc.setScreen(new ClickGui()); });
+        game.waitTicks(25);
+        float[] at = game.computeOnClient(mc -> ((ClickGui) mc.screen).spot(Modules.get(FrameBudget.class)));
+        double scale = game.computeOnClient(mc -> (double) mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth());
+        game.getInput().setCursorPos(at[0] * scale, at[1] * scale);
+        game.waitTicks(25);
+        check(game.computeOnClient(mc -> Modules.get(FrameBudget.class).description.equals(((ClickGui) mc.screen).shownTip())), "the whole description of Frame Budget comes up");
+        shot("release-menu-tip");
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------------------
