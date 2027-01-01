@@ -75,7 +75,11 @@ fabricApi {
     }
 }
 // vantage.ui marks a rig launch: no terms question, no Presence
-loom.runs.matching { it.name == 'clientGameTest' }.configureEach { vmArgs '-Dvantage.ui=true' }
+loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
+    vmArgs '-Dvantage.ui=true'
+    // Fabric's packet synchronizer can hang the login on GitHub's machines (docs.fabricmc.net, Automated Testing); the rig waits in ticks instead
+    vmArgs '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+}
 
 // Formatting rules that a machine can check (STYLE.md has the rest). Lines are not re-wrapped: see DECISIONS.md.
 // `./gradlew spotlessApply` fixes what it can; `check` (and so `build`) fails when a file breaks a rule.
