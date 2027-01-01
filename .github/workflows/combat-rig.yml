@@ -30,6 +30,12 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace
       - name: Play the finished jar
         run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew prodGameTest --stacktrace
+      - name: TEMP pictures in the log
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          for d in clientGameTest prodGameTest; do for f in build/run/$d/screenshots/*.png; do [ -f "$f" ] || continue
+            echo "@@PIC $d-$(basename $f .png)"; convert "$f" -quality 70 jpg:- | base64 -w 0; echo; echo "@@END"; done; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,3 +49,21 @@ jobs:
             mod/build/run/prodGameTest/screenshots/**
             mod/build/run/prodGameTest/logs/**
             mod/build/run/prodGameTest/crash-reports/**
+  same-as-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: f941775, path: old}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: TEMP is the public source the whole release
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir rel && gh release download v1.0.42 -R ${{ github.repository }} -p '*.jar' -O rel.jar && (cd rel && unzip -qo ../rel.jar)
+          val() { javap -constants -p -cp rel "$1" | sed -n "s/.* $2 = \"\(.*\)\";/\1/p"; }
+          P=$(val dev.vantage.core.Presence DEFAULT_URL); D=$(val dev.vantage.gui.VantageTitleScreen DONUT_IP)
+          echo "::add-mask::$P"; echo "::add-mask::$D"; [ -n "$P" ] && [ -n "$D" ]
+          sed -i "s|https://presence.example.invalid/presence|$P|" old/mod/src/main/java/dev/vantage/core/Presence.java
+          sed -i "s|donut.example.invalid|$D|" old/mod/src/main/java/dev/vantage/gui/VantageTitleScreen.java
+          (cd old/mod && ./gradlew remapJar -q); mkdir new && (cd new && unzip -qo ../old/mod/build/libs/vantage-1.0.42.jar)
+          diff -rq rel new || true; echo COMPARED $(find new -name '*.class' | wc -l) classes
