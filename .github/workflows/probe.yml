@@ -1,0 +1,25 @@
+name: paper-probe
+on:
+  push:
+    branches: [claude/project-thread-pau1ma]
+    paths: ['.github/workflows/probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults: {run: {working-directory: mod}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew classes -q || true
+      - run: |
+          J=$(find ~/.gradle .gradle -name '*minecraft-client-only*.jar' -o -name '*minecraft-clientOnly*.jar' -o -name '*minecraft-merged*.jar' | grep -v sources)
+          echo "$J"
+          CP=$(echo "$J" | tr '\n' ':')
+          for c in gui.render.state.GuiElementRenderState gui.render.state.ScreenArea gui.render.state.ColoredRectangleRenderState gui.render.state.GuiRenderState gui.render.TextureSetup gui.GuiGraphics 'gui.GuiGraphics$ScissorStack' gui.navigation.ScreenRectangle; do javap -p -cp "$CP" "net.minecraft.client.$c" || true; done
+          javap -p -c -cp "$CP" net.minecraft.client.gui.render.state.ColoredRectangleRenderState | grep -A60 buildVertices || true
+          javap -p -cp "$CP" com.mojang.blaze3d.vertex.VertexConsumer || true
