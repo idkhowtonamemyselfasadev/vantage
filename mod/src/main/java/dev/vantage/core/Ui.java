@@ -534,6 +534,13 @@ public final class Ui {
         else chevron(g, x, y, 14, 3, ACCENT);
     }
 
+    /** On paper a model stands left of a title, its middle at y. Returns how far the title has to move over; 0 in the normal look. */
+    public static float lead(GuiGraphics g, String model, float x, float y, float size) {
+        if (!Theme.paper()) return 0;
+        model(g, model, x + size * 0.48f, y, size, sway(), 0.42f);
+        return size * 1.06f + 9;
+    }
+
     /** The slow sway of a model that stands on its own: an angle around the resting pose, still while animations are off or Calm is on. */
     public static float sway() {
         var m = Modules.get(dev.vantage.module.client.ClickGuiModule.class);

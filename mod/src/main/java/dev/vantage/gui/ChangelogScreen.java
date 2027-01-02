@@ -59,7 +59,7 @@ public class ChangelogScreen extends Screen {
         Ui.begin(g);
         float x = (Ui.W() - W) / 2, y = (Ui.H() - H) / 2;
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "What's new", x + PAD, y + 22, Ui.TEXT, 2f, false);
+        Ui.serif(g, "What's new", x + PAD + Ui.lead(g, "cosmetic", x + PAD, y + 35, 34), y + 22, Ui.TEXT, 2f, false);
         int rows = (int) ((H - 110) / LINE);
         scroll = Math.max(0, Math.min(scroll, Math.max(0, text.size() - rows)));
         float ry = y + 76;

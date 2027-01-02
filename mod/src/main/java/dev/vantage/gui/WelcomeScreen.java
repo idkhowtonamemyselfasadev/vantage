@@ -85,7 +85,7 @@ public class WelcomeScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0(), cw = W - 2 * PAD, cx = x + PAD;
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "Welcome to Vantage", cx, y + 22, Ui.TEXT, 2f, false);
+        Ui.serif(g, "Welcome to Vantage", cx + Ui.lead(g, "mark", cx, y + 35, 32), y + 22, Ui.TEXT, 2f, false);
         lines.add("Welcome to Vantage");
 
         float ry = y + 66;

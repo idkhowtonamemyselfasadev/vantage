@@ -108,7 +108,7 @@ public final class Theme {
         Ui.ACCENT = Ui.TITLE = accent;
         Ui.TEXT = P_INK; Ui.SUB = P_SUB; Ui.FAINT = P_FAINT; Ui.LINE = 0x1E2B2A28; Ui.ON_ACCENT = P_CARD;
         Ui.WIN = P_WIN; Ui.SIDE = P_SIDE; Ui.CARD = P_CARD; Ui.CARD_LINE = P_LINE; Ui.WIN_LINE = P_LINE;
-        Ui.SELECT = Colors.mix(0xFFE9E4D9, accent, 0.10f);
+        Ui.SELECT = Colors.mix(0xFFF1ECE1, accent, 0.08f);
         Ui.BG = 0xF2F9F7F1; Ui.GLASS = 0xF5FCFAF6; Ui.FIELD = P_SIDE; Ui.BORDER = 0x384A4335;
         int veil = 0x99F7F4ED, scrim = 0x5A2B2A28, hover = 0xFFF1ECE1, edge = 0xFFC9C2B3;
         int[][] map = {

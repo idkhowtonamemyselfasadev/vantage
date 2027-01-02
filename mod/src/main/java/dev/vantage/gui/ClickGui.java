@@ -572,13 +572,6 @@ public class ClickGui extends Screen {
         if (!rest.isEmpty()) Ui.serif(g, rest, x + w + 5, y, Ui.TEXT, 1.95f, false);
     }
 
-    /** On paper a model of the page stands left of its title. Returns how far the title moves over. */
-    private float pageModel(GuiGraphics g, String model, float x, float y) {
-        if (!Ui.paper()) return 0;
-        Ui.model(g, model, x + 22, y, 46, Ui.sway(), 0.42f);
-        return 58;
-    }
-
     private void header(GuiGraphics g, float x, float y, float w) {
         if (page != null) {
             boolean general = page instanceof ClickGuiModule; // the menu's own page is "Settings", reached from the sidebar, not a module of a category
@@ -591,7 +584,7 @@ public class ClickGui extends Screen {
             Ui.text(g, crumb, x + 20, y + 20, bc, 0.86f, false);
             hit(x, y + 14, bw, 20, b -> back());
             float ox = x;
-            x += pageModel(g, general ? "settings" : page.category.name().toLowerCase(Locale.ROOT), x, y + 59);
+            x += Ui.lead(g, general ? "settings" : page.category.name().toLowerCase(Locale.ROOT), x, y + 62, 36);
             float nameW = Ui.serif(g, general ? "Settings" : page.name, x, y + 38, Ui.TEXT, 2f, false);
             betaTag(g, page, x + nameW + 10, y + 46);
             Ui.text(g, Ui.fit(general ? "The menu key, the look, updates and sharing" : page.description, w - 60 - (x - ox), 0.84f), x, y + 68, Ui.FAINT, 0.84f, false);
@@ -607,7 +600,7 @@ public class ClickGui extends Screen {
         if (view == View.CONFIGS) { configsHeader(g, x, y, w); return; }
         List<Module> mods = shown();
         float ox = x;
-        x += pageModel(g, !search.isEmpty() ? "finder" : view == View.ACTIVE ? "active" : view == View.KEYBINDS ? "keybinds" : category.name().toLowerCase(Locale.ROOT), x, y + 40);
+        x += Ui.lead(g, !search.isEmpty() ? "finder" : view == View.ACTIVE ? "active" : view == View.KEYBINDS ? "keybinds" : category.name().toLowerCase(Locale.ROOT), x, y + 40, 46);
         if (!search.isEmpty()) headline(g, "Search", "results", x, y + 20);
         else if (view == View.ACTIVE) headline(g, "Active", "modules", x, y + 20);
         else if (view == View.KEYBINDS) headline(g, "Keybinds", "", x, y + 20);
@@ -1279,7 +1272,7 @@ public class ClickGui extends Screen {
     /** Headline, the count or the last answer under it, and the "Save current as..." box where the search pill sits elsewhere. */
     private void configsHeader(GuiGraphics g, float x, float y, float w) {
         float ox = x;
-        x += pageModel(g, "configs", x, y + 40);
+        x += Ui.lead(g, "configs", x, y + 40, 46);
         headline(g, "Configs", "", x, y + 20);
         List<Profiles.Info> l = Profiles.list();
         boolean fresh = cfgMsg != null && System.currentTimeMillis() - cfgMsgAt < 5000;

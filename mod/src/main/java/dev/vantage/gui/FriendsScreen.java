@@ -190,8 +190,9 @@ public class FriendsScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0();
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "Friends", x + PAD, y + 22, Ui.TEXT, 2f, false);
-        Ui.text(g, "never flagged, a star in tab and on name tags, their own Entity ESP colour", x + PAD, y + 52, Ui.FAINT, 0.84f, false);
+        float tx = x + PAD + Ui.lead(g, "friends", x + PAD, y + 41, 40);
+        Ui.serif(g, "Friends", tx, y + 22, Ui.TEXT, 2f, false);
+        Ui.text(g, "never flagged, a star in tab and on name tags, their own Entity ESP colour", tx, y + 52, Ui.FAINT, 0.84f, false);
         Ui.right(g, Friends.list().size() + " friends", x + W - PAD, y + 28, Ui.FAINT, 0.84f, false);
 
         boolean typing = !name.isEmpty();

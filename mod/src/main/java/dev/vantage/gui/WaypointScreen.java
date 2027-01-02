@@ -43,8 +43,9 @@ public class WaypointScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0();
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "Waypoints", x + PAD, y + 22, Ui.TEXT, 2f, false);
-        Ui.text(g, "Beams and distance labels in the world; saved per server", x + PAD, y + 52, Ui.FAINT, 0.84f, false);
+        float lx = x + PAD + Ui.lead(g, "waypoints", x + PAD, y + 42, 40);
+        Ui.serif(g, "Waypoints", lx, y + 22, Ui.TEXT, 2f, false);
+        Ui.text(g, "Beams and distance labels in the world; saved per server", lx, y + 52, Ui.FAINT, 0.84f, false);
         Ui.right(g, dev.vantage.core.Streamer.serverLabel(dev.vantage.core.Config.serverKey()), x + W - PAD, y + 28, Ui.FAINT, 0.84f, false);
 
         // name field and the add / rename button

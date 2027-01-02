@@ -70,6 +70,7 @@ public final class MenuKit {
     public void button(GuiGraphics g, String id, String label, float x, float y, float w, boolean accent, boolean enabled) {
         boolean hot = enabled && over(x, y, w, BTN);
         float hv = glow(id, hot);
+        if (!enabled && Ui.paper()) accent = false; // a pale block of ink would hide its label
         int base = accent ? Colors.mix(Ui.tone(0xF0231F5C), Ui.tone(0xF02E2A78), hv) : Colors.mix(Ui.CARD, Ui.tone(0xF0191838), hv);
         int line = accent ? Colors.mix(Ui.tone(0xFF3B3786), Ui.tone(0xFF6C63D8), hv) : Colors.mix(Ui.CARD_LINE, Ui.tone(0xFF3B3786), hv);
         boolean paper = Ui.paper();

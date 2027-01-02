@@ -10,7 +10,7 @@ Get the newest jar from [Releases](https://github.com/idkhowtonamemyselfasadev/v
 
 ## The source
 
-The code in this repository is the source of release 1.1.0 (see the notes on differences below).
+The code in this repository is the source of release 1.2.0 (see the notes on differences below).
 
 Servers may forbid mods like this and ban you for using them. No warranty.
 
@@ -28,7 +28,7 @@ the libraries).
     cd mod
     ./gradlew build
 
-The jar is `mod/build/libs/vantage-1.1.0.jar` (not the `-sources` jar). `build` also runs the unit tests and the
+The jar is `mod/build/libs/vantage-1.2.0.jar` (not the `-sources` jar). `build` also runs the unit tests and the
 formatting check. Every compiler warning is an error.
 
 An in-game check lives in `src/gametest`. It starts the game like a new install, opens a real world, switches every module
@@ -103,6 +103,6 @@ additional permission to convey the resulting work. This permission does not cha
 
 Releases published before this source was released stay under the MIT licence stated inside them.
 
-Jars are in this repository's Releases. The files you see in the source are the 1.1.0 release for Minecraft 1.21.11;
+Jars are in this repository's Releases. The files you see in the source are the 1.2.0 release for Minecraft 1.21.11;
 the ports for other game versions are not included.
 Fonts and some other material have their own terms, see `THIRD-PARTY.md`.

@@ -43,8 +43,9 @@ public class FindLogScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0();
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "Find Log", x + PAD, y + 22, Ui.TEXT, 2f, false);
-        Ui.text(g, "this session only: nothing is saved or sent. Click a row to copy its coordinates", x + PAD, y + 52, Ui.FAINT, 0.84f, false);
+        float lx = x + PAD + Ui.lead(g, "finder", x + PAD, y + 41, 40);
+        Ui.serif(g, "Find Log", lx, y + 22, Ui.TEXT, 2f, false);
+        Ui.text(g, "this session only: nothing is saved or sent. Click a row to copy its coordinates", lx, y + 52, Ui.FAINT, 0.84f, false);
         List<FindLog.Entry> all = FindLog.list();
         Ui.right(g, all.size() + (all.size() == 1 ? " find" : " finds"), x + W - PAD, y + 28, Ui.FAINT, 0.84f, false);
         float ry = y + TOP, bottom = y + H - 34;

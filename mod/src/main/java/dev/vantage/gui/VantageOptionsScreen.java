@@ -71,7 +71,7 @@ public class VantageOptionsScreen extends OptionsScreen implements VantageScreen
         float a = in(now, 0);
         Ui.alpha = a;
         Ui.serif(g, "Options", cx - Ui.serifWidth("Options", 3.2f, false) / 2, y + H * 0.12f + LIFT * (1 - a), Ui.TEXT, 3.2f, false);
-        if (Ui.paper()) Ui.model(g, "settings", cx, y + H * 0.12f - 32, 56, Ui.sway(), 0.42f);
+        if (Ui.paper()) Ui.model(g, "settings", cx, y + H * 0.12f - 32, 44, Ui.sway(), 0.42f);
         a = in(now, 60); Ui.alpha = a;
         Ui.center(g, "Minecraft's settings, Vantage's own are under Vantage settings", cx, y + H * 0.12f + 56 + LIFT * (1 - a), Ui.SUB, 1f, false);
         float gw = 560, gx = cx - gw / 2, half = gw / 2 - 5, by = y + H * 0.30f;

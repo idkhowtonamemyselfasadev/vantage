@@ -79,7 +79,7 @@ public class AboutScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0(), cx = x + PAD;
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "About this build", cx, y + 22, Ui.TEXT, 2f, false);
+        Ui.serif(g, "About this build", cx + Ui.lead(g, "mark", cx, y + 35, 32), y + 22, Ui.TEXT, 2f, false);
         lines.add("About this build");
         float ry = y + 76;
         String[][] rows = {{"Version", version()}, {"Running jar", shaShort().matches("[0-9a-f]{12}") ? "sha256 " + shaShort() : shaShort()}, {"Config folder", configFolder()}};

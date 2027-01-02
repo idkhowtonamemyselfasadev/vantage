@@ -10,6 +10,7 @@ import dev.vantage.core.Toasts;
 import dev.vantage.core.Ui;
 import dev.vantage.gui.AboutScreen;
 import dev.vantage.gui.BlockPickerScreen;
+import dev.vantage.gui.ChangelogScreen;
 import dev.vantage.gui.ClickGui;
 import dev.vantage.gui.FeedbackScreen;
 import dev.vantage.gui.FriendsScreen;
@@ -46,6 +47,7 @@ public class PaperRig implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         game = context;
+        game.getInput().resizeWindow(1280, 720);
         int[] before = game.computeOnClient(mc -> palette());
         game.runOnClient(mc -> check(!Theme.paper(), "the normal look comes first"));
         show(VantageTitleScreen::new, "paper-off-title", 60);
@@ -55,6 +57,7 @@ public class PaperRig implements FabricClientGameTest {
             world.getServer().runCommand("tp @a 0.5 -60 0.5 0 10");
             world.getServer().runCommand("summon cow 0.5 -60 3.5 {NoAI:1b,Rotation:[150f,0f]}");
             unfold();
+            thereAndBackAgain();
             menu();
             hud();
             game.runOnClient(mc -> mc.setScreen(new VantagePauseScreen()));
@@ -63,6 +66,7 @@ public class PaperRig implements FabricClientGameTest {
             show(() -> new FriendsScreen(null), "paper-friends", 10);
             show(() -> new WaypointScreen(null), "paper-waypoints", 10);
             show(() -> new AboutScreen(null), "paper-about", 10);
+            show(() -> new ChangelogScreen(null), "paper-changelog", 10);
             show(() -> new WelcomeScreen(null), "paper-welcome", 10);
             show(() -> new FeedbackScreen(null), "paper-feedback", 10);
             show(() -> new BlockPickerScreen(null, Modules.get(BlockEsp.class).blocks), "paper-blocks", 10);
@@ -74,6 +78,7 @@ public class PaperRig implements FabricClientGameTest {
         show(() -> new VantageWorldsScreen(null), "paper-worlds", 30);
         show(() -> new VantageServersScreen(null), "paper-servers", 20);
         back(before);
+        game.getInput().resizeWindow(854, 480);
     }
 
     private void unfold() {
@@ -97,6 +102,20 @@ public class PaperRig implements FabricClientGameTest {
         game.runOnClient(mc -> check(Theme.paper() && !PaperShift.running(), "the paper look is there when the sheet is gone"));
         System.out.println("PAPER RIG PASS: The sheet unfolds and leaves the paper look");
         shot("paper-menu-settings", 20);
+    }
+
+    /** The same change in both directions, at full speed: this is what the switch looks like to a player. */
+    private void thereAndBackAgain() {
+        game.runOnClient(mc -> { ClickGui.show(Category.COSMETIC); mc.setScreen(new ClickGui()); });
+        for (boolean paper : new boolean[] {false, true}) {
+            game.waitTicks(15);
+            System.out.println("PAPER RIG SHIFT " + System.currentTimeMillis());
+            game.runOnClient(mc -> Modules.get(ClickGuiModule.class).paperLook.toggle());
+            game.waitFor(mc -> PaperShift.running());
+            game.waitFor(mc -> !PaperShift.running());
+            check(game.computeOnClient(mc -> Theme.paper()) == paper, "the Paper look switch works by itself");
+        }
+        shot("paper-menu-again", 15);
     }
 
     private void menu() {
