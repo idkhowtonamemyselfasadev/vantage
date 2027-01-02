@@ -557,7 +557,7 @@ public class ClickGui extends Screen {
         float st = anim(onOff, key, sel ? 1 : 0, 18);
         if (hv > 0) Ui.rr(g, x, y, w, h, 7, Ui.fade(Ui.sheet(0x12FFFFFF), hv), 0);
         int c = Colors.mix(Ui.SUB, Ui.TEXT, Math.max(st, hv));
-        if (Ui.paper()) Ui.model(g, key.equals("hudlayout") ? "hudlayout" : icon, x + 18.5f + 2 * hv, y + h / 2, 19, -0.5f + 0.9f * hv, 0.42f); // it turns towards the mouse
+        if (Ui.paper()) Ui.model(g, key.equals("hudlayout") ? "hudlayout" : icon, x + 18.5f + 2 * hv, y + h / 2, 17, -0.5f + 0.9f * hv, 0.42f); // it turns towards the mouse
         else Icons.draw(g, icon, x + 12 + 2 * hv, y + (h - 13) / 2, 13, c);
         Ui.text(g, name, x + 33 + 2 * hv, y + (h - 9) / 2, c, 1.02f, false);
         if (count > 0) Ui.right(g, String.valueOf(count), x + w - 11, y + (h - 9) / 2 + 0.5f, Colors.mix(Ui.FAINT, Ui.TITLE, st), 0.82f, false);
