@@ -3,6 +3,7 @@ package dev.vantage.gui;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.vantage.core.PaperFacets;
 import dev.vantage.core.Ui;
 import dev.vantage.core.util.Colors;
 import net.minecraft.client.gui.GuiGraphics;
@@ -59,7 +60,7 @@ public final class MenuKit {
         Ui.rect(g, 0, 0, Ui.W(), Ui.H(), tint());
         float tx = x + PAD;
         if (Ui.paper()) {
-            Ui.model(g, model, tx + 24, y + 47, 50, Ui.sway(), 0.42f);
+            Ui.model(g, model, tx + 24, y + 47, 60);
             tx += 64;
         }
         Ui.serif(g, title, tx, y + 24, Ui.TEXT, 2.3f, false);
@@ -74,7 +75,7 @@ public final class MenuKit {
         int base = accent ? Colors.mix(Ui.tone(0xF0231F5C), Ui.tone(0xF02E2A78), hv) : Colors.mix(Ui.CARD, Ui.tone(0xF0191838), hv);
         int line = accent ? Colors.mix(Ui.tone(0xFF3B3786), Ui.tone(0xFF6C63D8), hv) : Colors.mix(Ui.CARD_LINE, Ui.tone(0xFF3B3786), hv);
         boolean paper = Ui.paper();
-        if (accent && paper) line = base; // on paper the main action is a solid block of ink
+        if (accent && paper) line = base; // on paper the main action is a solid block of the accent
         float a = Ui.alpha;
         if (!enabled) Ui.alpha = a * 0.45f;
         Ui.rr(g, x, y, w, BTN, 9, base, line);
@@ -91,6 +92,45 @@ public final class MenuKit {
         Ui.rr(g, x, y, w, 24, 12, Colors.mix(Ui.sheet(0x30000000), Ui.sheet(0x50000000), hv), Colors.mix(Ui.fade(color, 0.5f), color, hv));
         Ui.center(g, label, x + w / 2, y + 7, Colors.mix(Ui.fade(color, 0.85f), color, hv), 0.86f, true);
         hits.add(new Hit(id, x, y, w, 24));
+    }
+
+    /** Paper: a model as big as a button, its name under it. */
+    public void tile(GuiGraphics g, String id, String model, String label, float cx, float y, float size, boolean enabled) {
+        float w = size, h = size + 40, x = cx - w / 2, a = Ui.alpha;
+        float hv = glow(id, enabled && over(x, y, w, h));
+        if (!enabled) Ui.alpha = a * 0.4f;
+        Ui.model(g, model, cx, y + size / 2 - 5 * hv, size * (1 + 0.05f * hv));
+        Ui.center(g, label, cx, y + size + 10, Colors.mix(Ui.TEXT, Ui.ACCENT, hv), 2.3f, true);
+        Ui.alpha = a;
+        if (enabled) hits.add(new Hit(id, x, y, w, h));
+    }
+
+    /** Paper: a word that can be clicked, its left edge at x. Returns its width. */
+    public float link(GuiGraphics g, String id, String label, float x, float y, float size, boolean bold, boolean enabled) {
+        float w = Ui.width(label, size, bold), h = 9.5f * size;
+        float hv = glow(id, enabled && over(x - 8, y - 6, w + 16, h + 12));
+        float a = Ui.alpha;
+        if (!enabled) Ui.alpha = a * 0.45f;
+        Ui.text(g, label, x + 4 * hv * (bold ? 0 : size > 1.5f ? 1 : 0), y, Colors.mix(bold ? Ui.TEXT : Ui.SUB, Ui.ACCENT, hv), size, bold);
+        Ui.alpha = a;
+        if (enabled) hits.add(new Hit(id, x - 8, y - 6, w + 16, h + 12));
+        return w;
+    }
+
+    /** Paper: the white sheet along the left edge with its shadow on whatever is beside it. */
+    public static void sheet(GuiGraphics g, float x, float w) {
+        float H = Ui.H();
+        shade(g, x + w, 0, 46, H, 0x38100C26, 0x00100C26, false);
+        Ui.rect(g, x, 0, w, H, Ui.WIN);
+    }
+
+    /** A box that runs from one colour to another, left to right or top to bottom. */
+    public static void shade(GuiGraphics g, float x, float y, float w, float h, int from, int to, boolean down) {
+        from = Ui.fade(from, Ui.alpha);
+        to = Ui.fade(to, Ui.alpha);
+        PaperFacets f = new PaperFacets(g, (int) x, (int) y, (int) Math.ceil(w) + 1, (int) Math.ceil(h) + 1);
+        f.quad(x, y, from, x, y + h, down ? to : from, x + w, y + h, to, x + w, y, down ? from : to);
+        f.submit(g);
     }
 
     private final java.util.Map<String, float[]> tracks = new java.util.HashMap<>();

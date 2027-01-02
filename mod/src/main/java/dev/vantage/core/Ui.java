@@ -46,15 +46,15 @@ public final class Ui {
     // Every family therefore ships in density steps (font/<family>_o<i>.json, oversample 2^(i/3): 1, 1.26, 1.59 ... 20.2) and each
     // draw picks the step closest to the real pixels per font unit it lands on. The atlas pages for these are sampled linearly
     // (GlyphRenderStateMixin), so the last few percent between two steps blend instead of dropping or doubling texels.
-    private static final int F_REG = 0, F_BOLD = 1, F_SERIF = 2, F_SERIF_IT = 3;
-    private static final String[] FAMILY = {"ui", "ui_bold", "serif", "serif_italic"};
+    private static final int F_REG = 0, F_BOLD = 1, F_SERIF = 2, F_SERIF_IT = 3, F_PAPER = 4, F_PAPER_BOLD = 5;
+    private static final String[] FAMILY = {"ui", "ui_bold", "serif", "serif_italic", "paper", "paper_bold"};
     /** Highest step per family: 9.5 x 20.2 and 11.5 x 16 pixel ems, so the tallest glyph still fits a 256 px atlas page. */
-    private static final int[] TOP = {13, 13, 12, 12};
-    private static final FontDescription[][] VAR = new FontDescription[4][14];
+    private static final int[] TOP = {13, 13, 12, 12, 13, 13};
+    private static final FontDescription[][] VAR = new FontDescription[6][14];
     /** Dev A/B switch (-Dvantage.oldText=true, menushot OLDTEXT=true): the old fixed raster with NEAREST sampling. */
     private static final boolean OLD_TEXT = Boolean.getBoolean("vantage.oldText");
     static {
-        for (int f = 0; f < 4; f++) for (int i = 0; i <= TOP[f]; i++)
+        for (int f = 0; f < 6; f++) for (int i = 0; i <= TOP[f]; i++)
             VAR[f][i] = new FontDescription.Resource(Identifier.fromNamespaceAndPath("vantage", FAMILY[f] + "_o" + i));
     }
 
@@ -78,6 +78,11 @@ public final class Ui {
 
     /** For the rig: glyph batches drawn from the smooth density-matched pages. */
     public static int smoothPages;
+
+    /** The sans family of the look on screen: Inter, or Figtree on paper. */
+    private static int sans(boolean bold) {
+        return Theme.paper() ? bold ? F_PAPER_BOLD : F_PAPER : bold ? F_BOLD : F_REG;
+    }
 
     /** The density step for text of this size in design units: the one whose oversample is nearest the real pixels per font unit. */
     private static int step(int family, float size) {
@@ -183,9 +188,9 @@ public final class Ui {
     // made once per string instead of once per frame (a new Component plus a layout pass per call was a good part of the frame time).
     // Per family and density step; a step's glyph advances differ by hinting, so widths are measured in the step that draws.
     @SuppressWarnings({"unchecked", "rawtypes"}) // Java cannot create an array of a generic type directly
-    private static final java.util.Map<String, Component>[][] COMPS = new java.util.Map[4][14];
+    private static final java.util.Map<String, Component>[][] COMPS = new java.util.Map[6][14];
     @SuppressWarnings({"unchecked", "rawtypes"}) // Java cannot create an array of a generic type directly
-    private static final java.util.Map<String, Float>[][] WIDTHS = new java.util.Map[4][14];
+    private static final java.util.Map<String, Float>[][] WIDTHS = new java.util.Map[6][14];
     private static final java.util.Map<String, Component> COMP = new java.util.HashMap<>(), COMP_BOLD = new java.util.HashMap<>();
     private static final java.util.Map<String, String> FIT = new java.util.HashMap<>();
     private static final int CACHE_MAX = 6000;
@@ -283,7 +288,7 @@ public final class Ui {
         if (spy != null) spy.add(s);
         color = a(Theme.ink(color));
         if (color >>> 24 == 0) return;
-        int f = bold ? F_BOLD : F_REG;
+        int f = sans(bold);
         draw(g, c(s, f, step(f, size)), x, y, size, color);
     }
 
@@ -291,12 +296,23 @@ public final class Ui {
     public static void worldText(GuiGraphics g, String s, float x, float y, int color, float size, boolean bold) {
         if (spy != null) spy.add(s);
         color = a(color);
-        int f = bold ? F_BOLD : F_REG;
+        int f = sans(bold);
         if (color >>> 24 != 0) draw(g, c(s, f, step(f, size)), x, y, size, color);
     }
 
+    /** On paper only the wordmark keeps the serif; every other headline is heavy Figtree, a touch smaller because it runs wider. */
+    private static boolean heavy(String s) {
+        return Theme.paper() && !s.equals(Vantage.NAME);
+    }
+
+    private static final float HEAVY = 0.94f;
+
     /** Headline text in the bundled Instrument Serif (OFL). Returns the width drawn. */
     public static float serif(GuiGraphics g, String s, float x, float y, int color, float size, boolean italic) {
+        if (heavy(s)) {
+            text(g, s, x, y + size * 0.6f, color, size * HEAVY, true);
+            return width(s, size * HEAVY, true);
+        }
         color = a(Theme.ink(color));
         int f = italic ? F_SERIF_IT : F_SERIF, st = step(f, size);
         if (color >>> 24 != 0) draw(g, c(s, f, st), x, y, size, color);
@@ -304,6 +320,7 @@ public final class Ui {
     }
 
     public static float serifWidth(String s, float size, boolean italic) {
+        if (heavy(s)) return width(s, size * HEAVY, true);
         int f = italic ? F_SERIF_IT : F_SERIF;
         return rawWidth(s, f, step(f, size)) * size;
     }
@@ -317,14 +334,14 @@ public final class Ui {
     }
 
     public static float width(String s, float size, boolean bold) {
-        int f = bold ? F_BOLD : F_REG;
+        int f = sans(bold);
         return rawWidth(s, f, step(f, size)) * size;
     }
 
     /** Cuts a string to fit w, with dots at the end. */
     public static String fit(String s, float w, float size) {
         if (width(s, size, false) <= w) return s;
-        String key = s + '\u0001' + Math.round(w * 4) + '\u0001' + Math.round(size * 100) + '\u0001' + step(F_REG, size);
+        String key = s + '\u0001' + Math.round(w * 4) + '\u0001' + Math.round(size * 100) + '\u0001' + step(F_REG, size) + (Theme.paper() ? "p" : "");
         String hit = FIT.get(key);
         if (hit != null) return hit;
         // binary search for the longest cut that fits with the dots
@@ -509,43 +526,31 @@ public final class Ui {
         g.pose().popMatrix();
     }
 
-    /**
-     * A 3D paper model (see PaperModel) around the centre cx, cy, about s wide, turned by yaw and tipped by pitch (radians). Every
-     * facet gets a soft edge of one real pixel, so the model stays smooth at any size.
-     */
-    public static void model(GuiGraphics g, String name, float cx, float cy, float s, float yaw, float pitch) {
+    /** A 3D model (see ModelArt) around the centre cx, cy, in a box of size by size. */
+    public static void model(GuiGraphics g, String name, float cx, float cy, float size) {
         if (alpha <= 0.004f) return;
-        float d = px(), k = s * d / 2;
-        g.pose().pushMatrix();
-        g.pose().scale(1f / d, 1f / d);
-        PaperFacets out = new PaperFacets(g, (int) Math.floor(cx * d - k * 1.5f), (int) Math.floor(cy * d - k * 1.5f), (int) Math.ceil(k * 3), (int) Math.ceil(k * 3));
-        for (PaperModel.Shade f : PaperModel.of(name).view(yaw, pitch)) {
-            float[] xy = new float[f.xy().length];
-            for (int i = 0; i < xy.length; i += 2) { xy[i] = cx * d + f.xy()[i] * k; xy[i + 1] = cy * d + f.xy()[i + 1] * k; }
-            out.add(xy, a(Theme.facet(f.mat(), f.light())), true);
-        }
-        out.submit(g);
-        g.pose().popMatrix();
+        Identifier id = ModelArt.texture(name, size * px());
+        if (id != null) image(g, id, cx - size / 2, cy - size / 2, size, size);
     }
 
-    /** The small Vantage mark at the head of a window: two chevrons in paper, one plain chevron in the normal look. */
+    /** The small Vantage mark at the head of a window: the 3D mark on paper, one plain chevron in the normal look. */
     public static void mark(GuiGraphics g, float x, float y) {
-        if (Theme.paper()) model(g, "mark", x + 7, y + 4, 22, sway(), 0.35f);
+        if (Theme.paper()) model(g, "mark", x + 7, y + 4, 26);
         else chevron(g, x, y, 14, 3, ACCENT);
     }
 
     /** On paper a model stands left of a title, its middle at y. Returns how far the title has to move over; 0 in the normal look. */
     public static float lead(GuiGraphics g, String model, float x, float y, float size) {
         if (!Theme.paper()) return 0;
-        model(g, model, x + size * 0.48f, y, size, sway(), 0.42f);
-        return size * 1.06f + 9;
+        model(g, model, x + size * 0.5f, y, size * 1.2f);
+        return size * 1.1f + 9;
     }
 
-    /** The slow sway of a model that stands on its own: an angle around the resting pose, still while animations are off or Calm is on. */
+    /** The slow rise and fall of a model that stands on its own, -1 to 1; 0 while animations are off or Calm is on. */
     public static float sway() {
         var m = Modules.get(dev.vantage.module.client.ClickGuiModule.class);
-        if (m != null && (!m.animations.on() || m.calm.on())) return -0.5f;
-        return -0.5f + 0.35f * (float) Math.sin(System.currentTimeMillis() % 1_000_000_000L / 1700.0);
+        if (m != null && (!m.animations.on() || m.calm.on())) return 0;
+        return (float) Math.sin(System.currentTimeMillis() % 1_000_000_000L / 900.0);
     }
 
     /** A soft drop under a card: one wider, slightly lower rounded rect at low alpha, so panels lift off the world. */

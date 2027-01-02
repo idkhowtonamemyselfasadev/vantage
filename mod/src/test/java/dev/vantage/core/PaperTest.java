@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** The paper look: text reads on every preset, the models are whole, and the change between the looks keeps its order. */
+/** The paper look: text reads on every preset, the models are there, and the change between the looks keeps its order. */
 class PaperTest {
-    private static final String[] MODELS = {"mark", "finder", "render", "cosmetic", "donut", "combat", "client", "active", "settings", "keybinds", "friends", "configs", "waypoints", "hudlayout"};
+    private static final String[] MODELS = {"mark", "finder", "render", "cosmetic", "donut", "combat", "client", "active", "settings", "keybinds", "friends", "configs", "waypoints", "hudlayout", "world", "players"};
 
     @AfterEach
     void normalAgain() {
@@ -57,20 +57,17 @@ class PaperTest {
     }
 
     @Test
-    void everyModelIsDrawnFromEverySide() {
-        for (String n : MODELS) {
-            assertTrue(PaperModel.of(n).size() > 8, n + " has a model of its own");
-            for (int i = 0; i < 24; i++) {
-                var v = PaperModel.of(n).view((float) (i * Math.PI / 12), 0.4f);
-                assertTrue(v.size() >= 3, n + " turned by " + i * 15);
-                for (var f : v) {
-                    assertTrue(f.light() >= 0 && f.light() <= 1);
-                    float area = 0; // y points down: counter-clockwise on screen is a negative area
-                    for (int a = 0, k = f.xy().length; a < k; a += 2) area += f.xy()[a] * f.xy()[(a + 3) % k] - f.xy()[(a + 2) % k] * f.xy()[a + 1];
-                    assertTrue(area < 0, n + ": a facet is the wrong way round and would not be drawn");
-                }
-            }
-        }
+    void everyPageHasItsModel() {
+        for (String n : MODELS) assertTrue(ModelArt.exists(n), n);
+        assertFalse(ModelArt.exists("no_such_model"));
+        assertEquals("3d_hand", ModelArt.slug("3D Hand"));
+        assertEquals("rtp_loop", ModelArt.slug("RTP Loop"));
+    }
+
+    @Test
+    void aSmallerPictureKeepsTheColourOfItsEdges() {
+        assertEquals(0x7F6A5CF0, ModelArt.mean(0xFF6A5CF0, 0xFF6A5CF0, 0x00FFFFFF, 0), "what can't be seen doesn't tint what can");
+        assertEquals(0, ModelArt.mean(0x00FFFFFF, 0, 0, 0));
     }
 
     @Test

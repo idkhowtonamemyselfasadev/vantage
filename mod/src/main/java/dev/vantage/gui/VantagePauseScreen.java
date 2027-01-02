@@ -53,6 +53,7 @@ public class VantagePauseScreen extends PauseScreen implements VantageScreen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
+        if (Ui.paper()) return; // the sheet lies beside the game, which stays as it is
         super.renderBackground(g, mx, my, delta); // vanilla's blur and gradient over the game
         g.fill(0, 0, width, height, Ui.sheet(0x4A07061A));
     }
@@ -61,11 +62,16 @@ public class VantagePauseScreen extends PauseScreen implements VantageScreen {
     public void render(GuiGraphics g, int mx, int my, float delta) {
         kit.begin(g, mx, my);
         long now = System.currentTimeMillis();
+        if (Ui.paper()) {
+            paper(g, now);
+            kit.end(g);
+            if (rendersNowPlayingToast()) NowPlayingToast.renderToast(g, font);
+            return;
+        }
         float x = kit.x0(), y = kit.y0(), H = MenuKit.H(), cx = x + MenuKit.W() / 2;
         float a = in(now, 0);
         Ui.alpha = a;
         Ui.serif(g, "Paused", cx - Ui.serifWidth("Paused", 3.2f, false) / 2, y + H * 0.14f + LIFT * (1 - a), Ui.TEXT, 3.2f, false);
-        if (Ui.paper()) Ui.model(g, "mark", cx, y + H * 0.14f - 34, 50, Ui.sway(), 0.35f);
         a = in(now, 60); Ui.alpha = a;
         Ui.center(g, where(), cx, y + H * 0.14f + 56 + LIFT * (1 - a), Ui.SUB, 1f, false);
         float bw = 320, bx = cx - bw / 2, by = y + H * 0.36f, half = bw / 2 - 4;
@@ -98,6 +104,28 @@ public class VantagePauseScreen extends PauseScreen implements VantageScreen {
         Ui.alpha = 1f;
         kit.end(g);
         if (rendersNowPlayingToast()) NowPlayingToast.renderToast(g, font);
+    }
+
+    /** The paper look: a slim sheet at the left with one word per line, the game beside it. */
+    private void paper(GuiGraphics g, long now) {
+        float t = in(now, 0), w = ClickGui.SHEET, left = -w * (1 - t), x = left + ClickGui.SHEET_PAD, H = Ui.H();
+        MenuKit.sheet(g, left, w);
+        Ui.serif(g, Vantage.NAME, x, 32, Ui.TEXT, 2.3f, false);
+        Ui.text(g, "Paused", x, 88, Ui.TEXT, 4.4f, true);
+        Ui.text(g, Ui.fit(where(), w - 2 * ClickGui.SHEET_PAD, 1.3f), x, 140, Ui.SUB, 1.3f, false);
+        boolean lan = minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished();
+        Optional<? extends Holder<Dialog>> extra = additions();
+        String last = extra.isPresent() ? Ui.fit(extra.get().value().common().computeExternalTitle().getString(), w - 2 * ClickGui.SHEET_PAD, 1.75f) : "Give feedback";
+        String[][] rows = {{"back", "Back to game"}, {"options", "Options"}, {"settings", "Vantage settings"}, {"hud", "HUD layout"}, {"friends", "Friends"}, {"waypoints", "Waypoints"},
+                {"advancements", "Advancements"}, {"stats", "Statistics"}, {lan ? "lan" : "social", lan ? "Open to LAN" : "Player reporting"}, {extra.isPresent() ? "dialog" : "feedback", last}};
+        float y = 184, step = Math.min(40, (H - 90 - y) / rows.length);
+        for (String[] r : rows) {
+            kit.link(g, r[0], r[1], x, y, 1.75f, r[0].equals("back"), true);
+            y += step;
+        }
+        kit.link(g, "disconnect", CommonComponents.disconnectButtonLabel(minecraft.isLocalServer()).getString(), x, H - 66, 1.5f, true, !leaving);
+        String state = Updater.state();
+        if (!state.isEmpty()) Ui.text(g, Ui.fit("Update: " + state, w - 2 * ClickGui.SHEET_PAD, 1f), x, H - 34, Updater.pending() != null ? Ui.YELLOW : Ui.FAINT, 1f, false);
     }
 
     /** Where the player is: the server and its ping, or the world's name. */

@@ -1,0 +1,13 @@
+{
+  "name": "vantage-models",
+  "private": true,
+  "description": "Renders the 3D models of the paper look to PNG",
+  "scripts": {
+    "bake": "node bake.js ../../mod/src/main/resources/assets/vantage/textures/gui/model"
+  },
+  "dependencies": {
+    "playwright": "*",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  }
+}

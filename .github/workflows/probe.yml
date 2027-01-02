@@ -1,0 +1,50 @@
+name: paper-probe
+on:
+  push:
+    branches: [claude/project-thread-pau1ma]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults: {run: {working-directory: mod}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew compileJava compileGametestJava --stacktrace 2>&1 | grep -v "^\s*at " | head -150; test ${PIPESTATUS[0]} = 0
+      - run: |
+          sed -i 's/"dev.vantage.rig.ReleaseRig", "dev.vantage.rig.CombatRig", //' src/gametest/resources/fabric.mod.json
+          (sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick ffmpeg) >/dev/null 2>&1
+          Xvfb :77 -screen 0 1280x720x24 >/dev/null 2>&1 &
+          sleep 2; export DISPLAY=:77
+          date +%s%3N > /tmp/t0; ffmpeg -loglevel error -f x11grab -framerate 40 -video_size 1280x720 -i :77 -c:v libx264 -preset ultrafast -qp 16 /tmp/all.mkv </dev/null >/tmp/ff.log 2>&1 &
+          env -u CI ./gradlew runClientGameTest 2>&1 | grep -vE "^\s*at net.minecraft" | tail -150 | tee /tmp/out.txt; R=${PIPESTATUS[0]}; pkill -INT ffmpeg; sleep 3
+          T=$(grep -o "RIG SHIFT [0-9]*" /tmp/out.txt | head -1 | tr -dc 0-9); O=$(echo "scale=3; ($T - $(cat /tmp/t0)) / 1000 - 0.6" | bc); echo "offset $O"
+          ffmpeg -loglevel error -ss $O -t 6 -i /tmp/all.mkv -c:v libx264 -crf 22 -pix_fmt yuv420p -movflags +faststart /tmp/shift.mp4; ls -la /tmp/shift.mp4; test $R = 0
+      - if: always()
+        run: |
+          cd build/run/clientGameTest/screenshots && mkdir /tmp/j
+          for f in *paper*.png; do convert "$f" -quality 72 "/tmp/j/${f%.png}.jpg"; done; ls /tmp/j | wc -l
+      - if: always()
+        run: cd /tmp/j && tar cf - $(ls *.jpg | awk 'NR%4==0') | base64 -w 3000 | sed 's/^/SHOT0:/'
+      - if: always()
+        run: cd /tmp/j && tar cf - $(ls *.jpg | awk 'NR%4==1') | base64 -w 3000 | sed 's/^/SHOT1:/'
+      - if: always()
+        run: cd /tmp/j && tar cf - $(ls *.jpg | awk 'NR%4==2') | base64 -w 3000 | sed 's/^/SHOT2:/'
+      - if: always()
+        run: cd /tmp/j && tar cf - $(ls *.jpg | awk 'NR%4==3') | base64 -w 3000 | sed 's/^/SHOT3:/'
+      - if: always()
+        run: base64 -w 3000 /tmp/shift.mp4 | sed 's/^/FILM:/'
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults: {run: {working-directory: mod}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew test --tests '*PaperTest' spotlessCheck --continue 2>&1 | tail -80; test ${PIPESTATUS[0]} = 0

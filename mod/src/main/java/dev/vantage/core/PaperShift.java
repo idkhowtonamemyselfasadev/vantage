@@ -81,7 +81,7 @@ public final class PaperShift {
         g.pose().scale(1f / d, 1f / d);
         PaperFacets out = new PaperFacets(g, 0, 0, (int) Math.ceil(W), (int) Math.ceil(H));
         float edge = fromLeft ? wide * PANELS : W - wide * PANELS, soft = Math.min(W * 0.05f, W * 0.3f * deep + 1);
-        int dark = Colors.fade(0xFF14120E, 0.30f * deep);
+        int dark = Colors.fade(0xFF12101F, 0.30f * deep);
         // the shadow the sheet throws ahead of its edge
         if (fromLeft) out.quad(edge, 0, dark, edge, H, dark, edge + soft, H, dark & 0xFFFFFF, edge + soft, 0, dark & 0xFFFFFF);
         else out.quad(edge - soft, 0, dark & 0xFFFFFF, edge - soft, H, dark & 0xFFFFFF, edge, H, dark, edge, 0, dark);
@@ -89,8 +89,8 @@ public final class PaperShift {
         for (int i = 0; i < PANELS; i++) {
             float x0 = fromLeft ? i * wide : W - (PANELS - i) * wide, x1 = x0 + wide;
             float in0 = i % 2 == 0 ? back : 0, in1 = i % 2 == 0 ? 0 : back;
-            int lit = Colors.mix(0xFFF7F4ED, i % 2 == 0 ? 0xFFFFFEFB : 0xFFB9B09F, Math.min(1f, deep * 1.15f));
-            int fold = Colors.mix(lit, 0xFF8F8675, 0.22f * deep);
+            int lit = Colors.mix(0xFFFFFFFF, i % 2 == 0 ? 0xFFFFFFFF : 0xFFB6B2C8, Math.min(1f, deep * 1.15f));
+            int fold = Colors.mix(lit, 0xFF8A86A0, 0.22f * deep);
             int c0 = i % 2 == 0 ? fold : lit, c1 = i % 2 == 0 ? lit : fold;
             out.quad(x0, in0, c0, x0, H - in0, c0, x1, H - in1, c1, x1, in1, c1);
         }

@@ -15,6 +15,7 @@ import dev.vantage.core.Config;
 import dev.vantage.core.ConfigShare;
 import dev.vantage.core.Favourites;
 import dev.vantage.core.Keys;
+import dev.vantage.core.ModelArt;
 import dev.vantage.core.Module;
 import dev.vantage.core.Modules;
 import dev.vantage.core.PaperShift;
@@ -314,6 +315,10 @@ public class ClickGui extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
+        if (Ui.paper()) { // the game stays in view beside the sheet
+            if (minecraft.level == null) g.fill(0, 0, width, height, Ui.CARD);
+            return;
+        }
         if (minecraft.level == null) { renderPanorama(g, delta); g.fill(0, 0, width, height, Ui.sheet(0x66050817)); }
         ClickGuiModule m = gui();
         if (m != null && m.blur.on()) g.fill(0, 0, width, height, Ui.fade(Ui.sheet(0x90050817), open()));
@@ -369,6 +374,7 @@ public class ClickGui extends Screen {
         Ui.begin(g);
         Ui.alpha = t;
         try {
+            if (Ui.paper()) { paperMenu(g, t); return; }
             W = full() ? Ui.W() : WIN_W;
             H = full() ? Ui.H() : WIN_H;
             float x = (Ui.W() - W) / 2, y = (Ui.H() - H) / 2 + 12 * (1 - t);
@@ -406,8 +412,243 @@ public class ClickGui extends Screen {
             Ui.alpha = 1f;
             Ui.end(g);
             Ui.zoom = 1f;
+            PaperShift.render(g);
         }
-        PaperShift.render(g);
+    }
+
+    // ---- the paper look: a slim sheet at the left, the game beside it --------------------------------------------------------
+
+    /** Width of the sheet and the margin inside it; the pause menu uses the same. A module's settings and the configs need more room. */
+    public static final float SHEET = 430, SHEET_PAD = 44;
+    private static final float SHEET_PAGE = 560, SHEET_CONFIGS = 744, LINE = 40, LINKS = 84;
+    private static final int ON_WORLD = 0xFFFFFFFF;
+    /** The module whose model stands beside the sheet, and since when. */
+    private static Module looked;
+    private long lookedAt;
+
+    private void paperMenu(GuiGraphics g, float t) {
+        boolean configs = view == View.CONFIGS && page == null, plain = page == null && !configs;
+        W = anim(misc, "sheet", page != null ? SHEET_PAGE : configs ? SHEET_CONFIGS : SHEET, 14);
+        H = Ui.H();
+        float x = -W * (1 - t), cx = x + SHEET_PAD, cw = W - 2 * SHEET_PAD;
+        lastWindow[0] = 0; lastWindow[1] = 0; lastWindow[2] = W; lastWindow[3] = H; lastWindow[4] = Ui.W(); lastWindow[5] = Ui.H();
+        if (minecraft.level != null && !hudHid) { hudWas = minecraft.options.hideGui; minecraft.options.hideGui = true; hudHid = true; }
+        if (hudHid) dev.vantage.VantageClient.screenFrame();
+        List<Module> mods = plain ? shown() : List.of();
+        if (page != null) look(page);
+        else if (looked == null || plain && !mods.isEmpty() && !mods.contains(looked)) look(mods.isEmpty() ? null : mods.get(0));
+        if (!configs) beside(g, W, Ui.W() - W);
+        MenuKit.sheet(g, x, W);
+
+        // the name and the master switch
+        Ui.serif(g, Vantage.NAME, cx, 30, Ui.TEXT, 2.3f, false);
+        boolean on = !Modules.paused();
+        Ui.right(g, on ? "On" : "Off", cx + cw - 40, 36, on ? Ui.SUB : Ui.YELLOW, 1.15f, true);
+        Ui.toggle(g, cx + cw - 30, 33, anim(onOff, "power", on ? 1 : 0, 14));
+        spots.put("power", new float[] {cx + cw - 15, 40});
+        hit(cx + cw - 64, 26, 66, 28, b -> { Modules.setPaused(!Modules.paused()); go(0); });
+
+        boolean prompt = listening != null || editing != null || configs && (cfgRename != null || !cfgName.isEmpty());
+        float top = plain ? sheetHead(g, mods, cx, cw) : sheetPageHead(g, configs, cx, cw);
+        shownScroll += (scroll - shownScroll) * (animated() ? 1 - (float) Math.exp(-GLIDE * dt) : 1);
+        if (Math.abs(scroll - shownScroll) < 0.05f) shownScroll = scroll;
+        float listH = H - top - LINKS;
+        pushClip(g, cx - 10, top, cw + 20, listH);
+        float start = top - shownScroll;
+        float end = page != null ? settingsPage(g, cx, start, cw) : configs ? configList(g, cx, start, cw) : sheetList(g, mods, cx, start, cw);
+        popClip(g);
+        maxScroll = Math.max(0, end - start - listH);
+        scroll = Math.min(scroll, maxScroll);
+        scrollbar(g, x + W - 18, top, listH, end - start);
+        if (prompt) footer(g, cx, H - 50, cw);
+        else sheetLinks(g, cx, cw);
+        footerShown = prompt;
+        if (tip != null) tooltip(g, tip);
+    }
+
+    private void look(Module m) {
+        if (looked == m && lookedAt != 0) return;
+        looked = m;
+        lookedAt = System.nanoTime();
+    }
+
+    /** Search, the big name of the list and how many are on. Returns where the list starts. */
+    private float sheetHead(GuiGraphics g, List<Module> mods, float x, float w) {
+        boolean found = !search.isEmpty();
+        String title = found ? search + (System.currentTimeMillis() / 500 % 2 == 0 ? "_" : "") : view == View.ACTIVE ? "Active" : view == View.KEYBINDS ? "Keybinds" : category.title;
+        Ui.text(g, Ui.fit(title, w / 1.15f, 4.4f), x, 84, found ? Ui.ACCENT : Ui.TEXT, 4.4f, true);
+        long on = mods.stream().filter(Module::on).count();
+        Ui.text(g, found ? mods.size() + " found" : view == View.KEYBINDS ? mods.size() + " keys" : on + " of " + mods.size() + " on", x, 134, Ui.FAINT, 1.25f, false);
+        if (!found) Ui.right(g, "Type to search", x + w, 134, Ui.FAINT, 1.25f, false);
+        return 164;
+    }
+
+    /** The way back and the name of a settings page or the configs. Returns where the rows start. */
+    private float sheetPageHead(GuiGraphics g, boolean configs, float x, float w) {
+        boolean general = page instanceof ClickGuiModule;
+        String from = view == View.ACTIVE ? "Active" : view == View.KEYBINDS ? "Keybinds" : category.title;
+        float bw = Ui.width(from, 1.25f, true) + 22, hv = anim(hover, "back", hot(x - 6, 72, bw, 24) ? 1 : 0, 18);
+        int c = Colors.mix(Ui.SUB, Ui.ACCENT, hv);
+        Ui.chevron(g, x - 2 * hv, 78, 10, 2, c);
+        Ui.text(g, from, x + 14, 78, c, 1.25f, true);
+        spots.put("back", new float[] {x + bw / 2, 84});
+        hit(x - 6, 72, bw, 24, b -> { if (configs) select(View.CATEGORY, category); else back(); });
+        if (configs) { configsHeader(g, x, 88, w); return 230; }
+        Module m = page;
+        String name = general ? "Settings" : m.name;
+        float size = Math.min(3.6f, 3.6f * (w - 90) / Ui.width(name, 3.6f, true));
+        Ui.text(g, name, x, 106, Ui.TEXT, size, true);
+        betaTag(g, m, x + Ui.width(name, size, true) + 10, 116);
+        if (!general) {
+            Ui.toggle(g, x + w - 30, 115, anim(onOff, m, m.on() ? 1 : 0, 16));
+            spots.put("master", new float[] {x + w - 15, 122});
+            hit(x + w - 36, 108, 42, 29, b -> m.toggle());
+        }
+        return 156;
+    }
+
+    private float sheetList(GuiGraphics g, List<Module> list, float x, float y, float w) {
+        if (list.isEmpty()) {
+            Ui.text(g, view == View.ACTIVE ? "Nothing on yet" : view == View.KEYBINDS ? "Middle click a module to give it a key" : "No module with that name", x, y + 12, Ui.SUB, 1.5f, false);
+            return y + 40;
+        }
+        boolean titles = list.stream().map(this::sectionOf).distinct().count() > 1 || list.stream().anyMatch(m -> FAV.equals(sectionOf(m)));
+        String last = null;
+        for (Module m : list) {
+            String sec = sectionOf(m);
+            if (titles && !sec.equals(last)) {
+                if (last != null) y += 12;
+                sectionTitle(g, sec, x, y, w);
+                y += 28;
+            }
+            last = sec;
+            sheetRow(g, m, x, y, w);
+            y += LINE;
+        }
+        return y + 10;
+    }
+
+    /** One module: its name, heavy with a dot when it is on. Under the mouse it also shows the star and the way to its settings. */
+    private void sheetRow(GuiGraphics g, Module m, float x, float y, float w) {
+        float t = enter(), a = Ui.alpha;
+        boolean always = m instanceof ClickGuiModule, over = hot(x - 10, y, w + 20, LINE), on = m.on() || always;
+        float hv = anim(hover, m, over ? 1 : 0, 18), st = anim(onOff, m, on ? 1 : 0, 16);
+        if (over) look(m);
+        spots.put(m, new float[] {x + 40, y + LINE / 2});
+        if (y + LINE <= clipTop || y >= clipBottom) return;
+        Ui.alpha = a * t;
+        float px = x + 12 * slide * (1 - t) + 5 * hv, ty = y + 12, right = x + w;
+        Ui.text(g, m.name, px, ty, Colors.mix(Colors.mix(Ui.SUB, Ui.TEXT, st), Ui.ACCENT, hv), 1.8f, on);
+        float tx = px + Ui.width(m.name, 1.8f, on) + 10;
+        tx += betaTag(g, m, tx, y + 15);
+        if (m.bind != -1) tx += keyChip(g, m.bind, tx, y + 14) + 8;
+        if (!always && st > 0) Ui.rr(g, right - 9, y + LINE / 2 - 4, 9, 9, 4.5f, Ui.fade(Ui.ACCENT, st), 0);
+        float gear = right - 30, star = right - 52;
+        boolean fav = Favourites.is(m);
+        if (hv > 0) Ui.chevron(g, gear - 2, y + LINE / 2 - 5, 10, 0, Ui.fade(hot(gear - 11, y, 22, LINE) ? Ui.ACCENT : Ui.SUB, hv));
+        if (!always && (fav || hv > 0)) star(g, m, star, y + LINE / 2, hv);
+        String info = m.info(), cost = view == View.ACTIVE && !always ? cost(m) : null;
+        String said = info == null ? cost : cost == null ? info : info + "  ·  " + cost;
+        if (said != null && star - 16 - tx > 24) {
+            String shown = Ui.fit(said, star - 16 - tx, 1.1f);
+            Ui.right(g, shown, star - 14, y + 16, Ui.FAINT, 1.1f, false);
+            float iw = Ui.width(shown, 1.1f, false);
+            if (info != null && hot(star - 18 - iw, y, iw + 6, LINE)) { tip = infoTip(m, info); spots.put("info:" + m.name, new float[] {star - 14 - iw / 2, y + LINE / 2}); }
+        }
+        Ui.alpha = a;
+        hit(x - 10, y, w + 20, LINE, b -> {
+            boolean arrow = mouseX >= gear - 11 && mouseX < gear + 11;
+            if (b == 2) listening = m;
+            else if (b == 1 || arrow || always) openPage(m);
+            else m.toggle();
+        });
+        if (!always) starHit(m, star, y, LINE);
+    }
+
+    /** Frame Budget's column: what a module costs per frame, parts included; null while it is not shown. */
+    private String cost(Module m) {
+        var fb = Modules.get(dev.vantage.module.client.FrameBudget.class);
+        if (fb == null || !fb.on() || !fb.column.on()) return null;
+        double ms = dev.vantage.core.Perf.msFor(m.name);
+        for (Module.Part pt : m.parts) ms += dev.vantage.core.Perf.msFor(pt.module().name);
+        lastMs.put(m.name, ms);
+        return String.format(Locale.ROOT, "%.2f ms", ms);
+    }
+
+    /** The other pages, two lines of three words at the foot of the sheet. */
+    private void sheetLinks(GuiGraphics g, float x, float w) {
+        Runnable[] run = {() -> { view = View.CATEGORY; search = ""; openPage(gui()); }, () -> select(View.KEYBINDS, null), () -> { cfgRename = null; cfgArm = null; select(View.CONFIGS, null); },
+                () -> minecraft.setScreen(new FriendsScreen(this)), () -> minecraft.setScreen(new WaypointScreen(this)), () -> minecraft.setScreen(new HudEditScreen(null))};
+        boolean[] here = {page instanceof ClickGuiModule, view == View.KEYBINDS && page == null, view == View.CONFIGS && page == null, false, false, false};
+        float step = Math.min(w, SHEET - 2 * SHEET_PAD) / 3;
+        for (int i = 0; i < GENERAL.length; i++) {
+            float lx = x + i % 3 * step, ly = H - 62 + i / 3 * 26;
+            String key = GENERAL[i].toLowerCase(Locale.ROOT).replace(" ", "");
+            float hv = anim(hover, "link" + i, hot(lx - 4, ly - 7, step, 25) ? 1 : 0, 18);
+            Ui.text(g, GENERAL[i], lx, ly, here[i] ? Ui.ACCENT : Colors.mix(Ui.SUB, Ui.ACCENT, hv), 1.3f, here[i]);
+            spots.put(key, new float[] {lx + 20, ly + 6});
+            Runnable go = run[i];
+            hit(lx - 4, ly - 7, step, 25, b -> go.run());
+        }
+    }
+
+    /** What stands beside the sheet, straight on the game: the 3D model of the module under the mouse, what it does, and the categories. */
+    private void beside(GuiGraphics g, float x, float room) {
+        boolean world = minecraft.level != null;
+        int strong = world ? ON_WORLD : Ui.TEXT;
+        if (world) MenuKit.shade(g, x, H * 0.52f, room, H * 0.48f, 0x000A0818, 0xB80A0818, true); // so the words read on snow as well
+        float mid = x + room / 2;
+        if (looked != null && room > 240) {
+            float in = animated() ? Ui.ease(msSince(lookedAt) / 260) : 1, a = Ui.alpha;
+            float size = Math.min(Math.min(room * 0.72f, H * 0.6f), 470) * (0.93f + 0.07f * in), cy = H * 0.37f;
+            Ui.alpha = a * in;
+            Ui.model(g, looked instanceof ClickGuiModule ? "settings" : ModelArt.of(looked), mid, cy + 5 * Ui.sway(), size);
+            float ty = H * 0.69f;
+            String name = looked instanceof ClickGuiModule && page != null ? "Settings" : looked.name;
+            onWorld(g, name, mid, ty, strong, 3.1f, true, world);
+            float w = Math.min(460, room - 60);
+            List<String> rows = wrap(looked instanceof ClickGuiModule && page != null ? "The menu key, the look, updates and sharing" : looked.description, w, 1.55f);
+            for (int i = 0; i < Math.min(3, rows.size()); i++) onWorld(g, i == 2 && rows.size() > 3 ? rows.get(i) + "..." : rows.get(i), mid, ty + 38 + 19 * i, strong, 1.55f, false, world);
+            Ui.alpha = a;
+        }
+        // the categories along the bottom, closer together when the screen is narrow
+        int n = Category.values().length + 1;
+        float sum = 0;
+        for (int i = 0; i < n; i++) sum += Ui.width(i == 0 ? "Active" : Category.values()[i - 1].title, 1.6f, true);
+        float gap = Math.min(38, (room - 60 - sum) / (n - 1));
+        if (gap < 9) return;
+        float cx = mid - (sum + gap * (n - 1)) / 2, cy = H - 52;
+        for (int i = 0; i < n; i++) {
+            Category c = i == 0 ? null : Category.values()[i - 1];
+            String name = c == null ? "Active" : c.title;
+            Object key = c == null ? "active" : c;
+            float w = Ui.width(name, 1.6f, true);
+            boolean here = search.isEmpty() && (c == null ? view == View.ACTIVE : view == View.CATEGORY && c == category && !(page instanceof ClickGuiModule));
+            float hv = anim(hover, key, hot(cx - gap / 2, cy - 10, w + gap, 38) ? 1 : 0, 18), st = anim(onOff, key, here ? 1 : 0, 16);
+            onWorld(g, name, cx + w / 2, cy, Ui.fade(strong, 0.78f + 0.22f * Math.max(hv, st)), 1.6f, true, world);
+            if (st > 0) Ui.rr(g, cx + w / 2 * (1 - st), cy + 21, w * st, 3, 1.5f, world ? strong : Ui.ACCENT, 0);
+            spots.put(key, new float[] {cx + w / 2, cy + 8});
+            hit(cx - gap / 2, cy - 10, w + gap, 38, b -> select(c == null ? View.ACTIVE : View.CATEGORY, c));
+            cx += w + gap;
+        }
+    }
+
+    /** Centred words on the game itself: white with a soft dark edge; plain ink where there is paper behind them. */
+    private static void onWorld(GuiGraphics g, String s, float cx, float y, int color, float size, boolean bold, boolean world) {
+        float x = cx - Ui.width(s, size, bold) / 2;
+        if (world) Ui.worldText(g, s, x, y + 1.2f, Ui.fade(0xA0000000, (color >>> 24) / 255f), size, bold);
+        Ui.worldText(g, s, x, y, color, size, bold);
+    }
+
+    private static List<String> wrap(String text, float w, float size) {
+        List<String> rows = new ArrayList<>();
+        StringBuilder row = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (!row.isEmpty() && Ui.width(row + " " + word, size, false) > w) { rows.add(row.toString()); row.setLength(0); }
+            row.append(row.isEmpty() ? "" : " ").append(word);
+        }
+        rows.add(row.toString());
+        return rows;
     }
 
     /** Thin thumb at the right edge; grows under the mouse and can be dragged. */
@@ -438,13 +679,7 @@ public class ClickGui extends Screen {
     /** Only speaks when there is something to say: the key prompt, or the description of what the mouse is over. */
     /** A small tip next to the mouse, wrapped when it is long, above the mouse when there is no room below. */
     private void tooltip(GuiGraphics g, String t) {
-        List<String> rows = new ArrayList<>();
-        StringBuilder row = new StringBuilder();
-        for (String word : t.split(" ")) {
-            if (!row.isEmpty() && Ui.width(row + " " + word, 0.82f, false) > TIP_W) { rows.add(row.toString()); row.setLength(0); }
-            row.append(row.isEmpty() ? "" : " ").append(word);
-        }
-        rows.add(row.toString());
+        List<String> rows = wrap(t, TIP_W, 0.82f);
         float w = 0, h = 8 + 12 * rows.size();
         for (String r : rows) w = Math.max(w, Ui.width(r, 0.82f, false) + 16);
         float x = Math.min(mouseX + 14, Ui.W() - w - 8), y = mouseY + 18 + h > Ui.H() - 8 ? mouseY - h - 8 : mouseY + 18;
@@ -500,11 +735,8 @@ public class ClickGui extends Screen {
 
     private void sidebar(GuiGraphics g, float x, float y) {
         // the mark: two accent chevrons pointing up, then the name
-        if (Ui.paper()) Ui.model(g, "mark", x + 27, y + 27, 27, Ui.sway(), 0.35f);
-        else {
-            Ui.chevron(g, x + 20, y + 20, 14, 3, Ui.ACCENT);
-            Ui.chevron(g, x + 20, y + 26, 14, 3, Ui.fade(Ui.ACCENT, 0.45f));
-        }
+        Ui.chevron(g, x + 20, y + 20, 14, 3, Ui.ACCENT);
+        Ui.chevron(g, x + 20, y + 26, 14, 3, Ui.fade(Ui.ACCENT, 0.45f));
         Ui.serif(g, Vantage.NAME, x + 44, y + 13, Ui.TEXT, 1.75f, false);
         Ui.text(g, RELEASE, x + 45, y + 38, Ui.FAINT, 0.66f, false);
 
@@ -557,8 +789,7 @@ public class ClickGui extends Screen {
         float st = anim(onOff, key, sel ? 1 : 0, 18);
         if (hv > 0) Ui.rr(g, x, y, w, h, 7, Ui.fade(Ui.sheet(0x12FFFFFF), hv), 0);
         int c = Colors.mix(Ui.SUB, Ui.TEXT, Math.max(st, hv));
-        if (Ui.paper()) Ui.model(g, key.equals("hudlayout") ? "hudlayout" : icon, x + 18.5f + 2 * hv, y + h / 2, 17, -0.5f + 0.9f * hv, 0.42f); // it turns towards the mouse
-        else Icons.draw(g, icon, x + 12 + 2 * hv, y + (h - 13) / 2, 13, c);
+        Icons.draw(g, icon, x + 12 + 2 * hv, y + (h - 13) / 2, 13, c);
         Ui.text(g, name, x + 33 + 2 * hv, y + (h - 9) / 2, c, 1.02f, false);
         if (count > 0) Ui.right(g, String.valueOf(count), x + w - 11, y + (h - 9) / 2 + 0.5f, Colors.mix(Ui.FAINT, Ui.TITLE, st), 0.82f, false);
         spots.put(key, new float[] {x + w / 2, y + h / 2});
@@ -583,14 +814,11 @@ public class ClickGui extends Screen {
             Ui.chevron(g, x + 10 - 2 * hv, y + 20, 8, 2, bc);
             Ui.text(g, crumb, x + 20, y + 20, bc, 0.86f, false);
             hit(x, y + 14, bw, 20, b -> back());
-            float ox = x;
-            x += Ui.lead(g, general ? "settings" : page.category.name().toLowerCase(Locale.ROOT), x, y + 62, 36);
             float nameW = Ui.serif(g, general ? "Settings" : page.name, x, y + 38, Ui.TEXT, 2f, false);
             betaTag(g, page, x + nameW + 10, y + 46);
-            Ui.text(g, Ui.fit(general ? "The menu key, the look, updates and sharing" : page.description, w - 60 - (x - ox), 0.84f), x, y + 68, Ui.FAINT, 0.84f, false);
+            Ui.text(g, Ui.fit(general ? "The menu key, the look, updates and sharing" : page.description, w - 60, 0.84f), x, y + 68, Ui.FAINT, 0.84f, false);
             if (!(page instanceof ClickGuiModule)) {
                 Module m = page;
-                x = ox;
                 Ui.toggle(g, x + w - 30, y + 46, anim(onOff, m, m.on() ? 1 : 0, 16));
                 spots.put("master", new float[] {x + w - 15, y + 53});
                 hit(x + w - 34, y + 42, 38, 23, b -> m.toggle());
@@ -599,8 +827,6 @@ public class ClickGui extends Screen {
         }
         if (view == View.CONFIGS) { configsHeader(g, x, y, w); return; }
         List<Module> mods = shown();
-        float ox = x;
-        x += Ui.lead(g, !search.isEmpty() ? "finder" : view == View.ACTIVE ? "active" : view == View.KEYBINDS ? "keybinds" : category.name().toLowerCase(Locale.ROOT), x, y + 40, 46);
         if (!search.isEmpty()) headline(g, "Search", "results", x, y + 20);
         else if (view == View.ACTIVE) headline(g, "Active", "modules", x, y + 20);
         else if (view == View.KEYBINDS) headline(g, "Keybinds", "", x, y + 20);
@@ -608,7 +834,6 @@ public class ClickGui extends Screen {
         long on = mods.stream().filter(Module::on).count();
         String count = !search.isEmpty() ? mods.size() + " found" : view == View.KEYBINDS ? mods.size() + " keys" : mods.size() + " modules  ·  " + on + " enabled";
         Ui.text(g, count, x + 1, y + 52, Ui.FAINT, 0.84f, false);
-        x = ox;
 
         // search pill
         float sw = 220, sx = x + w - sw;
@@ -789,6 +1014,11 @@ public class ClickGui extends Screen {
     private void sectionTitle(GuiGraphics g, String name, float x, float y, float w) {
         float a = Ui.alpha, t = enter();
         Ui.alpha = a * t;
+        if (Ui.paper()) { // a quiet word instead of capitals and a line
+            Ui.text(g, name, x, y + 7, Ui.FAINT, 1.15f, true);
+            Ui.alpha = a;
+            return;
+        }
         String up = name.toUpperCase(Locale.ROOT);
         Ui.text(g, up, x + 2, y + 7, Ui.FAINT, 0.76f, false);
         Ui.hline(g, x + Ui.width(up, 0.76f, false) + 10, y + 10, w - Ui.width(up, 0.76f, false) - 10, Ui.WIN_LINE);
@@ -1271,15 +1501,12 @@ public class ClickGui extends Screen {
 
     /** Headline, the count or the last answer under it, and the "Save current as..." box where the search pill sits elsewhere. */
     private void configsHeader(GuiGraphics g, float x, float y, float w) {
-        float ox = x;
-        x += Ui.lead(g, "configs", x, y + 40, 46);
         headline(g, "Configs", "", x, y + 20);
         List<Profiles.Info> l = Profiles.list();
         boolean fresh = cfgMsg != null && System.currentTimeMillis() - cfgMsgAt < 5000;
         String line = fresh ? cfgMsg : l.size() + (l.size() == 1 ? " config" : " configs")
                 + (Profiles.active().isEmpty() ? "" : "  ·  active: " + Profiles.active() + (Profiles.edited() ? " (edited)" : ""));
-        Ui.text(g, Ui.fit(line, w - 290 - (x - ox), 0.84f), x + 1, y + 52, fresh ? (cfgMsgBad ? Ui.YELLOW : Ui.TITLE) : Ui.FAINT, 0.84f, false);
-        x = ox;
+        Ui.text(g, Ui.fit(line, w - 290, 0.84f), x + 1, y + 52, fresh ? (cfgMsgBad ? Ui.YELLOW : Ui.TITLE) : Ui.FAINT, 0.84f, false);
 
         float sw = 260, sx = x + w - sw, sy = y + 23;
         boolean typing = !cfgName.isEmpty() && cfgRename == null;

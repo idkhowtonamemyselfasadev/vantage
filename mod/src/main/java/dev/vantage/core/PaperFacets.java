@@ -13,8 +13,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix3x2f;
 
 /**
- * A batch of flat coloured facets for the GUI, drawn in the order they are added. The game's own GUI drawing knows only upright
- * rectangles; the paper models and the unfolding sheet need any four corners. Coordinates are in the pose at the time of creation.
+ * A batch of four-cornered facets for the GUI, drawn in the order they are added. The game's own GUI drawing knows only upright
+ * rectangles; the unfolding sheet needs any four corners and soft shadows need a colour at each. Coordinates are in the pose at the time of creation.
  */
 public final class PaperFacets implements GuiElementRenderState {
     /** Four corners counter-clockwise on screen, each with its colour. */
@@ -30,22 +30,6 @@ public final class PaperFacets implements GuiElementRenderState {
         scissor = g.scissorStack.peek();
         ScreenRectangle box = new ScreenRectangle(x, y, w, h).transformMaxBounds(pose);
         bounds = scissor == null ? box : scissor.intersection(box);
-    }
-
-    /** A convex facet, corners as x, y pairs counter-clockwise on screen. soft = fade its edge out over one unit beyond it. */
-    public void add(float[] xy, int color, boolean soft) {
-        int n = xy.length / 2;
-        if (soft) for (int i = 0; i < n; i++) {
-            int j = (i + 1) % n;
-            float ax = xy[2 * i], ay = xy[2 * i + 1], bx = xy[2 * j], by = xy[2 * j + 1], dx = bx - ax, dy = by - ay, l = (float) Math.sqrt(dx * dx + dy * dy);
-            if (l < 1e-3f) continue;
-            float nx = -dy / l, ny = dx / l; // to the right of the way from a to b: outside
-            quad(ax, ay, color, ax + nx, ay + ny, color & 0xFFFFFF, bx + nx, by + ny, color & 0xFFFFFF, bx, by, color);
-        }
-        for (int i = 1; i + 1 < n; i += 2) {
-            int j = Math.min(i + 2, n - 1);
-            quad(xy[0], xy[1], color, xy[2 * i], xy[2 * i + 1], color, xy[2 * i + 2], xy[2 * i + 3], color, xy[2 * j], xy[2 * j + 1], color);
-        }
     }
 
     /** Four corners with a colour each, counter-clockwise on screen. */

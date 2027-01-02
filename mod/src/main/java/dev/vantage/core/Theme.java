@@ -12,7 +12,7 @@ import dev.vantage.module.client.ClickGuiModule;
  * Presets live on Client > ClickGUI > Theme; Custom takes the accent from the colour wheel there. The legacy names below
  * (BG, TEXT, ...) are kept for the chat and HUD code that used them; the text ones stay light, because the chat is always dark.
  *
- * The paper look (beta) is a second palette on top: warm white sheets, ink for text and the preset's accent, darkened until it reads
+ * The paper look (beta) is a second palette on top: white sheets, ink for text and the preset's accent, darkened until it reads
  * on white. {@link #sheet} holds what every dark tone of the kit becomes on paper, {@link #ink} does the same for text in any colour.
  * {@link PaperShift} plays the change from one look to the other.
  */
@@ -37,9 +37,11 @@ public final class Theme {
     private static boolean mono, plain = true;
     private static final Map<Integer, Integer> TONES = new HashMap<>();
 
-    // the paper look: the sheet, a step darker, a card on top, and three strengths of ink
-    private static final int P_WIN = 0xFFF7F4ED, P_SIDE = 0xFFF0ECE3, P_CARD = 0xFFFDFCF9, P_LINE = 0xFFE4DED2, P_EDGE = 0xFFD6CFC0,
-            P_INK = 0xFF2B2A28, P_SUB = 0xFF5F5B54, P_FAINT = 0xFF716C62;
+    // the paper look: the white sheet, a card on it, a field, lines, and three strengths of ink
+    private static final int P_WHITE = 0xFFFFFFFF, P_CARD = 0xFFF6F5FA, P_SIDE = 0xFFEDEBF3, P_LINE = 0xFFE9E7F0, P_EDGE = 0xFFD9D6E3,
+            P_INK = 0xFF25223B, P_SUB = 0xFF5A5672, P_FAINT = 0xFF6D6984;
+    /** The white label on an accent button: one step off pure white, so {@link #ink} can tell it from white text that has to turn dark. */
+    private static final int P_LABEL = 0xFFFEFEFE;
     /** Brightness (0 to 1, linear) text may have on the sheet: about 4.5 to 1 in contrast. */
     private static final float INK_MAX = 0.15f;
     private static boolean paper;
@@ -106,28 +108,28 @@ public final class Theme {
     private static void layPaper(int preset) {
         int accent = ink(preset);
         Ui.ACCENT = Ui.TITLE = accent;
-        Ui.TEXT = P_INK; Ui.SUB = P_SUB; Ui.FAINT = P_FAINT; Ui.LINE = 0x1E2B2A28; Ui.ON_ACCENT = P_CARD;
-        Ui.WIN = P_WIN; Ui.SIDE = P_SIDE; Ui.CARD = P_CARD; Ui.CARD_LINE = P_LINE; Ui.WIN_LINE = P_LINE;
-        Ui.SELECT = Colors.mix(0xFFF1ECE1, accent, 0.08f);
-        Ui.BG = 0xF2F9F7F1; Ui.GLASS = 0xF5FCFAF6; Ui.FIELD = P_SIDE; Ui.BORDER = 0x384A4335;
-        int veil = 0x99F7F4ED, scrim = 0x5A2B2A28, hover = 0xFFF1ECE1, edge = 0xFFC9C2B3;
+        Ui.TEXT = P_INK; Ui.SUB = P_SUB; Ui.FAINT = P_FAINT; Ui.LINE = 0x1E25223B; Ui.ON_ACCENT = P_LABEL;
+        Ui.WIN = P_WHITE; Ui.SIDE = P_SIDE; Ui.CARD = P_CARD; Ui.CARD_LINE = P_CARD; Ui.WIN_LINE = P_LINE;
+        Ui.SELECT = Colors.mix(P_WHITE, accent, 0.12f);
+        Ui.BG = 0xF2FFFFFF; Ui.GLASS = 0xF7FFFFFF; Ui.FIELD = P_SIDE; Ui.BORDER = 0x1E25223B;
+        int veil = 0x99FFFFFF, scrim = 0x5A25223B, hover = 0xFFEDEBF3, edge = 0xFFC9C5D6;
         int[][] map = {
                 // behind a screen: a white veil over the panorama and the paused game, a light shadow behind a window
-                {0x66050817, veil}, {0x4A07061A, 0xDCF7F4ED}, {0xD60B0A20, 0xF2F7F4ED}, {0x90050817, scrim}, {0xB0050817, scrim}, {0x58050817, 0x402B2A28}, {0x30050817, 0x202B2A28},
+                {0x66050817, veil}, {0x4A07061A, 0xDCFFFFFF}, {0xD60B0A20, 0xFAFFFFFF}, {0x90050817, scrim}, {0xB0050817, scrim}, {0x58050817, 0x4025223B}, {0x30050817, 0x2025223B},
                 // cards, rows and buttons
                 {0xF0191838, hover}, {0xF01B1A42, Colors.mix(P_CARD, accent, 0.07f)}, {0xF0201E4C, Colors.mix(P_CARD, accent, 0.12f)},
-                {0xF0231F5C, P_INK}, {0xF02E2A78, 0xFF45423C}, {0xFF6C63D8, 0xFF45423C}, {0xFF3B3786, Colors.mix(P_EDGE, accent, 0.5f)},
-                {0x3A2A2860, Colors.mix(P_CARD, accent, 0.05f)}, {0x4A3A3880, Colors.mix(P_CARD, accent, 0.10f)}, {0xFF3A2E3A, 0xFFDCC694},
-                {0x30000000, 0x00FDFCF9}, {0x50000000, P_CARD}, {0x50584EC8, Colors.mix(P_CARD, accent, 0.25f)},
+                {0xF0231F5C, accent}, {0xF02E2A78, Colors.mix(accent, 0xFF000000, 0.12f)}, {0xFF6C63D8, accent}, {0xFF3B3786, Colors.mix(P_EDGE, accent, 0.5f)},
+                {0x3A2A2860, Colors.mix(P_CARD, accent, 0.05f)}, {0x4A3A3880, Colors.mix(P_CARD, accent, 0.10f)}, {0xFF3A2E3A, 0xFFEBD9A4},
+                {0x30000000, 0x00FFFFFF}, {0x50000000, P_CARD}, {0x50584EC8, Colors.mix(P_CARD, accent, 0.25f)},
                 // fields, tracks, edges
                 {0x40101522, P_CARD}, {0x30101522, P_CARD}, {0x28101420, P_CARD}, {0xFF262A52, P_EDGE}, {0xFF262A4C, P_LINE}, {0xC0262A4C, P_LINE}, {0xFF3A3F66, edge},
-                {0xFFB0A8FF, accent}, {0xFF343A66, 0xFFD3CCBD}, {0xFF4A4F86, 0xFFB5AD9C}, {0xFF1D1C42, P_CARD}, {0xFF2A2A3A, P_CARD}, {0xFF0A0D1E, 0xFFD3CCBD}, {0xFF23284A, edge}, {0x0023284A, 0},
+                {0xFFB0A8FF, accent}, {0xFF343A66, 0xFFD3D0DE}, {0xFF4A4F86, 0xFFB3AFC4}, {0xFF1D1C42, P_CARD}, {0xFF2A2A3A, P_CARD}, {0xFF0A0D1E, 0xFFD3D0DE}, {0xFF23284A, edge}, {0x0023284A, 0},
                 // light laid over the dark look becomes a touch of ink
-                {0x28FFFFFF, hover}, {0x40FFFFFF, 0x242B2A28}, {0x30FFFFFF, 0x2E2B2A28}, {0x24FFFFFF, 0x162B2A28}, {0x20FFFFFF, 0x0E2B2A28}, {0x1CFFFFFF, 0x0E2B2A28}, {0x18FFFFFF, 0x0C2B2A28},
-                {0x12FFFFFF, 0x0D2B2A28}, {0x10FFFFFF, 0x0A2B2A28}, {0x50808CFF, Ui.SELECT}, {0x40808CFF, Ui.SELECT}, {0x30808CFF, Ui.SELECT},
+                {0x28FFFFFF, hover}, {0x40FFFFFF, 0x2425223B}, {0x30FFFFFF, 0x2E25223B}, {0x24FFFFFF, 0x1625223B}, {0x20FFFFFF, 0x0E25223B}, {0x1CFFFFFF, 0x0E25223B}, {0x18FFFFFF, 0x0C25223B},
+                {0x12FFFFFF, 0x0D25223B}, {0x10FFFFFF, 0x0A25223B}, {0x50808CFF, Ui.SELECT}, {0x40808CFF, Ui.SELECT}, {0x30808CFF, Ui.SELECT},
                 // the wheel, labels, shadows
-                {0xD0141826, 0xF2FCFAF6}, {0xE0121624, 0xFAF7F4ED}, {0xE0262D45, Colors.mix(P_CARD, accent, 0.18f)}, {0x70808AB0, 0x484A4335}, {0xE8141826, P_WIN}, {0xE0131230, P_CARD},
-                {0x38000000, 0x162B2A28}, {0x90000000, 0x302B2A28}, {0xFF07061A, P_WIN}, {0xFF0B0A20, P_CARD}, {0xFFD6DAEC, P_INK}, {0xFFFFE9A0, P_INK}};
+                {0xD0141826, 0xF2FFFFFF}, {0xE0121624, 0xFAFFFFFF}, {0xE0262D45, Colors.mix(P_CARD, accent, 0.18f)}, {0x70808AB0, 0x3825223B}, {0xE8141826, P_WHITE}, {0xE0131230, P_CARD},
+                {0x38000000, 0x1625223B}, {0x90000000, 0x3025223B}, {0xFF07061A, P_WHITE}, {0xFF0B0A20, P_CARD}, {0xFFD6DAEC, P_INK}, {0xFFFFE9A0, P_INK}};
         for (int[] m : map) SHEETS.put(m[0], m[1]);
     }
 
@@ -138,7 +140,7 @@ public final class Theme {
 
     /** A text colour on paper: greys turn to ink, colours get darker until they read on white. Unchanged in the normal look. */
     public static int ink(int c) {
-        if (!paper || (c & 0xFFFFFF) == (P_CARD & 0xFFFFFF)) return c; // P_CARD as text is the white label on an accent button
+        if (!paper || (c & 0xFFFFFF) == (P_LABEL & 0xFFFFFF)) return c;
         float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, b = (c & 255) / 255f;
         float light = 0.2126f * r * r + 0.7152f * g * g + 0.0722f * b * b;
         if (light <= INK_MAX) return c;
@@ -146,15 +148,6 @@ public final class Theme {
         if (hi - lo < 0.10f * hi) return c & 0xFF000000 | P_INK & 0xFFFFFF;
         float k = (float) Math.sqrt(INK_MAX / light);
         return c & 0xFF000000 | Math.round(r * k * 255) << 16 | Math.round(g * k * 255) << 8 | Math.round(b * k * 255);
-    }
-
-    /** The colour of a model's facet: shaded sheet, accent or ink. light runs from 0 to 1. */
-    public static int facet(int material, float light) {
-        return switch (material) {
-            case PaperModel.ACCENT -> Colors.mix(Colors.mix(Ui.ACCENT, 0xFF1B1A2A, 0.34f), Colors.mix(Ui.ACCENT, 0xFFFFFFFF, 0.20f), light);
-            case PaperModel.INK -> Colors.mix(0xFF1E1D1B, 0xFF5A574F, light);
-            default -> Colors.mix(0xFFC9C1B1, 0xFFFFFEFB, light);
-        };
     }
 
     /** A navy tone of the Vantage look in the current theme's hue (unchanged on the Vantage preset, grey on Mono). */

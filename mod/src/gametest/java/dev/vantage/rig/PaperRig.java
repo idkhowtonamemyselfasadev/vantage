@@ -3,6 +3,7 @@ package dev.vantage.rig;
 import java.util.function.Supplier;
 
 import dev.vantage.core.Category;
+import dev.vantage.core.ModelArt;
 import dev.vantage.core.Modules;
 import dev.vantage.core.PaperShift;
 import dev.vantage.core.Theme;
@@ -27,8 +28,10 @@ import dev.vantage.gui.WheelScreen;
 import dev.vantage.module.client.ClickGuiModule;
 import dev.vantage.module.client.HudModule;
 import dev.vantage.module.combat.TotemCounter;
+import dev.vantage.module.cosmetic.BlockOutline;
 import dev.vantage.module.donut.DonutWheel;
 import dev.vantage.module.render.BlockEsp;
+import dev.vantage.module.render.Fullbright;
 import dev.vantage.module.render.ModuleList;
 import dev.vantage.module.render.Radar;
 import dev.vantage.module.render.TargetHud;
@@ -118,7 +121,47 @@ public class PaperRig implements FabricClientGameTest {
         shot("paper-menu-again", 15);
     }
 
+    /** The slim sheet is used like the old menu: a click switches, the arrow opens the settings, the words beside it change the list. */
+    private void sheet() {
+        game.runOnClient(mc -> {
+            var bare = Modules.all().stream().filter(m -> m.owner == null && !(m instanceof ClickGuiModule) && !ModelArt.exists(ModelArt.slug(m.name))).map(m -> m.name).toList();
+            check(bare.isEmpty(), "every module has a 3D model of its own, but these do not: " + bare);
+            ClickGui.show(Category.RENDER);
+            mc.setScreen(new ClickGui());
+        });
+        game.waitTicks(15);
+        game.runOnClient(mc -> {
+            ClickGui gui = (ClickGui) mc.screen;
+            var fb = Modules.get(Fullbright.class);
+            boolean was = fb.on();
+            press(gui, fb, 0);
+            check(fb.on() != was, "a click on a name switches the module");
+            press(gui, fb, 0);
+            check(fb.on() == was, "and back");
+            check(gui.lastWindow[2] < gui.lastWindow[4] * 0.4f, "the sheet leaves most of the game in view");
+            press(gui, Category.COSMETIC, 0);
+        });
+        game.waitTicks(10);
+        game.runOnClient(mc -> {
+            ClickGui gui = (ClickGui) mc.screen;
+            check(gui.spot(Modules.get(BlockOutline.class)) != null, "the words beside the sheet change the category");
+            press(gui, Modules.get(BlockOutline.class), 1);
+        });
+        game.waitTicks(15);
+        game.runOnClient(mc -> check(((ClickGui) mc.screen).spot("master") != null, "a right click opens the settings"));
+        shot("paper-sheet-page", 5);
+        game.runOnClient(mc -> { ClickGui.showConfigs(); mc.setScreen(new ClickGui()); });
+        shot("paper-sheet-configs", 20);
+        System.out.println("PAPER RIG PASS: The sheet works like the menu");
+    }
+
+    private static void press(ClickGui gui, Object what, int button) {
+        float[] at = gui.spot(what);
+        check(at != null && gui.click(at[0], at[1], button), "there is something to click for " + what);
+    }
+
     private void menu() {
+        sheet();
         for (Category c : Category.values()) {
             game.runOnClient(mc -> { ClickGui.show(c); mc.setScreen(new ClickGui()); });
             shot("paper-menu-" + c.name().toLowerCase(), 20);

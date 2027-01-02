@@ -59,7 +59,16 @@ public class VantageTitleScreen extends TitleScreen implements VantageScreen {
         float a = fromLoading ? VantageLoading.landed(now) : in(now, 0), ly = y + H * 0.16f + (fromLoading ? 0 : LIFT * (1 - a));
         Ui.alpha = a;
         Ui.serif(g, "Vantage", cx - Ui.serifWidth("Vantage", 4.6f, false) / 2, ly, Ui.TEXT, 4.6f, false);
-        if (Ui.paper()) Ui.model(g, "mark", cx, ly - 46, 62, Ui.sway(), 0.35f);
+        if (Ui.paper()) paper(g, now, cx, H);
+        else plain(g, now, x, y, cx, H);
+        corner(g, now, x, y, H);
+        Ui.alpha = 1f;
+        kit.end(g);
+    }
+
+    /** The normal look: the line under the wordmark and the buttons. */
+    private void plain(GuiGraphics g, long now, float x, float y, float cx, float H) {
+        float a;
         a = in(now, 90);
         Ui.alpha = a;
         Ui.center(g, "finders, leaks and a clean view", cx, y + H * 0.16f + 78 + LIFT * (1 - a), Ui.SUB, 1f, false);
@@ -80,13 +89,33 @@ public class VantageTitleScreen extends TitleScreen implements VantageScreen {
         a = in(now, 460); Ui.alpha = a;
         kit.pill(g, "settings", "Vantage settings", x + MenuKit.W() - MenuKit.PAD - 130, y + MenuKit.PAD - 4, 130, Ui.ACCENT);
         kit.pill(g, "donut", "Join Donut", x + MenuKit.W() - MenuKit.PAD - 110, y + H - MenuKit.PAD - 24, 110, mp ? Ui.ORANGE : Ui.GREY);
+    }
+
+    /** The paper look: three big models to click and the rest as words under them. */
+    private void paper(GuiGraphics g, long now, float cx, float H) {
+        boolean mp = minecraft.allowsMultiplayer();
+        float size = Math.min(290, (Math.min(Ui.W(), 1180) - 60) / 3), step = size + 30, y = H * 0.33f;
+        String[][] big = {{"singleplayer", "world", "Singleplayer"}, {"multiplayer", "players", "Multiplayer"}, {"options", "settings", "Options"}};
+        for (int i = 0; i < 3; i++) {
+            float a = in(now, 120 + 80L * i);
+            Ui.alpha = a;
+            kit.tile(g, big[i][0], big[i][1], big[i][2], cx + (i - 1) * step, y + 2 * LIFT * (1 - a), size, i != 1 || mp);
+        }
+        Ui.alpha = in(now, 420);
+        String[][] words = {{"settings", "Vantage settings"}, {"donut", "Join Donut"}, {"language", "Language"}, {"accessibility", "Accessibility"}, {"quit", "Quit"}};
+        float gap = 36, w = gap * (words.length - 1);
+        for (String[] l : words) w += Ui.width(l[1], 1.5f, false);
+        float x = cx - w / 2;
+        for (String[] l : words) x += kit.link(g, l[0], l[1], x, H * 0.86f, 1.5f, false, mp || !l[0].equals("donut")) + gap;
+    }
+
+    private void corner(GuiGraphics g, long now, float x, float y, float H) {
+        Ui.alpha = in(now, 460);
         float iy = y + H - MenuKit.PAD - 20;
         String state = Updater.state();
         if (!state.isEmpty()) Ui.text(g, "Update: " + state, x + MenuKit.PAD, iy - 18, Updater.pending() != null ? Ui.YELLOW : Ui.FAINT, 0.84f, false);
         if (fromLoading) Ui.alpha = VantageLoading.footer(now); // the loading screen shows this line in the same place
         Ui.text(g, VantageLoading.versionLine(), x + MenuKit.PAD, iy, Ui.FAINT, 0.84f, false);
-        Ui.alpha = 1f;
-        kit.end(g);
     }
 
     /** How far one piece is into its entrance: 0 before its beat, eased to 1 over IN_MS after it. */

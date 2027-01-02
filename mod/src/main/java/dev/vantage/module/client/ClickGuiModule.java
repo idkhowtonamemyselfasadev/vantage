@@ -13,10 +13,10 @@ public class ClickGuiModule extends Module {
     public final ModeSetting theme = add(new ModeSetting("Theme", "Colour preset for the whole client: menu, HUD and screens follow the accent", "Vantage", dev.vantage.core.Theme.names()));
     public final ColorSetting accent = add(new ColorSetting("Accent", "Highlight colour everywhere (Custom theme)", 0xFF6CBC7A)).visibleIf(() -> theme.is("Custom"));
     public final NumberSetting size = add(new NumberSetting("Menu size", "How big the menu is on screen", 1, 0.7, 1.5, 0.05));
-    public final BoolSetting blur = add(new BoolSetting("Dim world", "Darken the game behind the GUI", true));
+    public final BoolSetting blur = add(new BoolSetting("Dim world", "Darken the game behind the GUI", true)).visibleIf(() -> !dev.vantage.core.Theme.paper());
     public final BoolSetting animations = add(new BoolSetting("Animations", "Fades and slides in the menu", true));
     public final dev.vantage.setting.BetaSwitch betaFeatures = add(new dev.vantage.setting.BetaSwitch("Beta features", "Things that are not finished yet and can still change. Right now: the paper look for the whole client"));
-    public final BoolSetting paperLook = add(new BoolSetting("Paper look", "White paper, ink and small 3D paper models for the menu, the screens and the HUD; off = the normal look", true)).visibleIf(dev.vantage.core.Modules::betaLook);
+    public final BoolSetting paperLook = add(new BoolSetting("Paper look", "A slim white sheet beside the game, with a 3D model for every module; off = the normal look", true)).visibleIf(dev.vantage.core.Modules::betaLook);
     public final dev.vantage.setting.InfoSetting betaRestart = add(new dev.vantage.setting.InfoSetting("Restart needed", "The switch above is saved, but the modules are only added when the game starts", () -> "Restart the game to apply")).visibleIf(dev.vantage.core.Modules::betaNeedsRestart);
     public final dev.vantage.setting.ActionSetting sendFeedback = add(new dev.vantage.setting.ActionSetting("Send feedback", "Write to the developer: only your text and the version numbers are sent, nothing about you", () -> mc.setScreen(new dev.vantage.gui.FeedbackScreen(mc.screen))));
     public final BoolSetting screens = add(new BoolSetting("Vantage screens", "Title, singleplayer and multiplayer screens in the menu's look; off = vanilla screens", true));
