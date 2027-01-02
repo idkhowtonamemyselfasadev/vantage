@@ -1,5 +1,14 @@
 What's new in Vantage
 
+VERSION 1.3.0
+For Minecraft 1.21.11 on Fabric. Needs Fabric API. Put the jar in your mods folder.
+
+Beta: a new paper look
+- The menu is now a slim white sheet at the left. The game stays in view beside it, so you see at once what a module changes.
+- Every module has its own 3D model, shown big beside the sheet with what the module does.
+- The title screen has three big 3D models to click, and the pause menu is a slim sheet too.
+- To try it: Settings, then Beta features. Without that switch nothing changes.
+
 VERSION 1.2.0
 For Minecraft 1.21.11 on Fabric. Needs Fabric API. Put the jar in your mods folder.
 

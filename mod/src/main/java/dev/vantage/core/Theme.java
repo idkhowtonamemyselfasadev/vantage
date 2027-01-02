@@ -40,6 +40,8 @@ public final class Theme {
     // the paper look: the white sheet, a card on it, a field, lines, and three strengths of ink
     private static final int P_WHITE = 0xFFFFFFFF, P_CARD = 0xFFF6F5FA, P_SIDE = 0xFFEDEBF3, P_LINE = 0xFFE9E7F0, P_EDGE = 0xFFD9D6E3,
             P_INK = 0xFF25223B, P_SUB = 0xFF5A5672, P_FAINT = 0xFF6D6984;
+    /** The Vantage accent on paper: as deep as white needs it without going dull. */
+    private static final int P_ACCENT = 0xFF5B4DE0;
     /** The white label on an accent button: one step off pure white, so {@link #ink} can tell it from white text that has to turn dark. */
     private static final int P_LABEL = 0xFFFEFEFE;
     /** Brightness (0 to 1, linear) text may have on the sheet: about 4.5 to 1 in contrast. */
@@ -106,7 +108,7 @@ public final class Theme {
     }
 
     private static void layPaper(int preset) {
-        int accent = ink(preset);
+        int accent = preset == B_ACCENT ? P_ACCENT : ink(preset);
         Ui.ACCENT = Ui.TITLE = accent;
         Ui.TEXT = P_INK; Ui.SUB = P_SUB; Ui.FAINT = P_FAINT; Ui.LINE = 0x1E25223B; Ui.ON_ACCENT = P_LABEL;
         Ui.WIN = P_WHITE; Ui.SIDE = P_SIDE; Ui.CARD = P_CARD; Ui.CARD_LINE = P_CARD; Ui.WIN_LINE = P_LINE;

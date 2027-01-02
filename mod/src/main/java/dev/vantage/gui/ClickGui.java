@@ -455,7 +455,7 @@ public class ClickGui extends Screen {
         float listH = H - top - LINKS;
         pushClip(g, cx - 10, top, cw + 20, listH);
         float start = top - shownScroll;
-        float end = page != null ? settingsPage(g, cx, start, cw) : configs ? configList(g, cx, start, cw) : sheetList(g, mods, cx, start, cw);
+        float end = page != null ? settingsPage(g, cx - 10, start, cw + 20) : configs ? configList(g, cx, start, cw) : sheetList(g, mods, cx, start, cw);
         popClip(g);
         maxScroll = Math.max(0, end - start - listH);
         scroll = Math.min(scroll, maxScroll);
@@ -1190,8 +1190,8 @@ public class ClickGui extends Screen {
         if (on > 0) Ui.rr(g, cx + 1.5f, y + 9, 3, PART - 18, 1.5f, Ui.fade(Ui.ACCENT, on), 0);
         boolean over = hot(x, y, w, PART);
         if (over) help = p.toggle().description;
-        Ui.text(g, p.toggle().name, cx + 14, y + 9, Colors.mix(Ui.sheet(0xFFD6DAEC), Ui.TEXT, on), 1.04f, true);
-        describe(g, p, p.toggle().description, over, cx + 14, y + 23, w - 230, Ui.FAINT, 0.76f);
+        Ui.text(g, p.toggle().name, cx + 14, y + (Ui.paper() ? 7 : 9), Colors.mix(Ui.sheet(0xFFD6DAEC), Ui.TEXT, on), Ui.paper() ? 1.25f : 1.04f, true);
+        describe(g, p, p.toggle().description, over, cx + 14, y + 23, w - 230, Ui.FAINT, small());
         String info = runs ? p.module().info() : null;
         String state = switch (p.state()) {
             case OFF -> "off";
@@ -1226,14 +1226,24 @@ public class ClickGui extends Screen {
         float dx = 12 * slide * (1 - t), px = x + dx;
         String what = m.holdKey() ? "Held, it opens " + m.name : "Switches " + m.name + " on and off";
         rowBack(g, "bind", x, px, y, w, what);
-        Ui.text(g, "Key", px + 10, y + 9, Ui.TEXT, 1f, false);
-        Ui.text(g, what, px + 10, y + 23, Ui.FAINT, 0.76f, false);
+        rowName(g, "Key", px + 10, y);
+        Ui.text(g, what, px + 10, y + 23, Ui.FAINT, small(), false);
         float bw = 80, bx = px + w - bw - 8;
         Ui.rr(g, bx, y + 10.5f, bw, 19, 5, Ui.FIELD, Ui.tone(0xFF262A52));
         Ui.center(g, listening == m ? "..." : Keys.name(m.bind), bx + bw / 2, y + 16.5f, listening == m ? Ui.YELLOW : Ui.TEXT, 0.85f, false);
         hit(bx, y + 10.5f, bw, 19, b -> listening = m);
         Ui.alpha = a;
         return y + SET;
+    }
+
+    /** The name of a setting; larger on paper, where the sheet carries little else. */
+    private static void rowName(GuiGraphics g, String name, float x, float y) {
+        Ui.text(g, name, x, y + (Ui.paper() ? 7 : 9), Ui.TEXT, Ui.paper() ? 1.25f : 1f, false);
+    }
+
+    /** Size of the line under a setting's name. */
+    private static float small() {
+        return Ui.paper() ? 0.95f : 0.76f;
     }
 
     private void rowBack(GuiGraphics g, Object key, float x, float px, float y, float w, String description) {
@@ -1298,8 +1308,8 @@ public class ClickGui extends Screen {
         rowBack(g, s, x, px, y, w, s.description);
         float right = px + w - 8;
         float ctl = s instanceof dev.vantage.setting.InfoSetting ? 300 : s instanceof ColorSetting ? 124 : s instanceof NumberSetting || s instanceof dev.vantage.setting.IntSetting || s instanceof TextSetting ? 224 : s instanceof BlockListSetting || s instanceof ModeSetting ? 110 : 80;
-        Ui.text(g, s.name, px + 10, y + 9, Ui.TEXT, 1f, false);
-        if (s.description != null && !s.description.isEmpty()) describe(g, s, s.description, hot(x, y, w, SET - 2), px + 10, y + 23, w - ctl - 24, Ui.FAINT, 0.76f);
+        rowName(g, s.name, px + 10, y);
+        if (s.description != null && !s.description.isEmpty()) describe(g, s, s.description, hot(x, y, w, SET - 2), px + 10, y + 23, w - ctl - 24, Ui.FAINT, small());
         if (s instanceof BoolSetting b) {
             Ui.toggle(g, right - 30, y + 12.5f, anim(onOff, b, b.on() ? 1 : 0, 16));
             spots.put(b, new float[] {right - 15, y + 20});

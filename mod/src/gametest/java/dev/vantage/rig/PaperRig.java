@@ -31,7 +31,6 @@ import dev.vantage.module.combat.TotemCounter;
 import dev.vantage.module.cosmetic.BlockOutline;
 import dev.vantage.module.donut.DonutWheel;
 import dev.vantage.module.render.BlockEsp;
-import dev.vantage.module.render.Fullbright;
 import dev.vantage.module.render.ModuleList;
 import dev.vantage.module.render.Radar;
 import dev.vantage.module.render.TargetHud;
@@ -132,12 +131,12 @@ public class PaperRig implements FabricClientGameTest {
         game.waitTicks(15);
         game.runOnClient(mc -> {
             ClickGui gui = (ClickGui) mc.screen;
-            var fb = Modules.get(Fullbright.class);
-            boolean was = fb.on();
-            press(gui, fb, 0);
-            check(fb.on() != was, "a click on a name switches the module");
-            press(gui, fb, 0);
-            check(fb.on() == was, "and back");
+            var list = Modules.get(ModuleList.class);
+            boolean was = list.on();
+            press(gui, list, 0);
+            check(list.on() != was, "a click on a name switches the module");
+            press(gui, list, 0);
+            check(list.on() == was, "and back");
             check(gui.lastWindow[2] < gui.lastWindow[4] * 0.4f, "the sheet leaves most of the game in view");
             press(gui, Category.COSMETIC, 0);
         });
