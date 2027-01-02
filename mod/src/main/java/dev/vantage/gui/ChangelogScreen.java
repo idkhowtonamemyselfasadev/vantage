@@ -49,7 +49,7 @@ public class ChangelogScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x90050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x90050817));
     }
 
     @Override

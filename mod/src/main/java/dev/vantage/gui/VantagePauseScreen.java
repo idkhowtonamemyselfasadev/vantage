@@ -54,7 +54,7 @@ public class VantagePauseScreen extends PauseScreen implements VantageScreen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         super.renderBackground(g, mx, my, delta); // vanilla's blur and gradient over the game
-        g.fill(0, 0, width, height, 0x4A07061A);
+        g.fill(0, 0, width, height, Ui.sheet(0x4A07061A));
     }
 
     @Override
@@ -65,6 +65,7 @@ public class VantagePauseScreen extends PauseScreen implements VantageScreen {
         float a = in(now, 0);
         Ui.alpha = a;
         Ui.serif(g, "Paused", cx - Ui.serifWidth("Paused", 3.2f, false) / 2, y + H * 0.14f + LIFT * (1 - a), Ui.TEXT, 3.2f, false);
+        if (Ui.paper()) Ui.model(g, "mark", cx, y + H * 0.14f - 34, 64, Ui.sway(), 0.35f);
         a = in(now, 60); Ui.alpha = a;
         Ui.center(g, where(), cx, y + H * 0.14f + 56 + LIFT * (1 - a), Ui.SUB, 1f, false);
         float bw = 320, bx = cx - bw / 2, by = y + H * 0.36f, half = bw / 2 - 4;

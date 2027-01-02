@@ -11,6 +11,7 @@
     "preLaunch": ["dev.vantage.core.PreLaunch"],
     "client": ["dev.vantage.VantageClient"]
   },
+  "accessWidener": "vantage.accesswidener",
   "mixins": ["vantage.mixins.json"],
   "depends": {
     "fabricloader": ">=${loader_version}",

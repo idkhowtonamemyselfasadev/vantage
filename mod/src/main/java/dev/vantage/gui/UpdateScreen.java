@@ -25,7 +25,7 @@ public class UpdateScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         if (parent != null) parent.render(g, -1, -1, delta);
-        g.fill(0, 0, width, height, 0x90050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x90050817));
     }
 
     @Override
@@ -34,7 +34,7 @@ public class UpdateScreen extends Screen {
         float s = Ui.scale(), fx = mx / s, fy = my / s;
         float x = (Ui.W() - W) / 2, y = (Ui.H() - H) / 2;
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.chevron(g, x + 22, y + 22, 14, 3, Ui.ACCENT);
+        Ui.mark(g, x + 22, y + 22);
         Ui.serif(g, "Update", x + 46, y + 14, Ui.TEXT, 1.9f, false);
         Updater.Release r = Updater.pending();
         String line1 = r != null ? "A newer build of " + Vantage.NAME + " is on GitHub (" + Updater.state() + ")." : Updater.state();
@@ -69,7 +69,7 @@ public class UpdateScreen extends Screen {
         boolean hot = fx >= x && fx < x + bw && fy >= y && fy < y + bh;
         int bg = primary ? Colors.mix(Ui.ACCENT, 0xFFFFFFFF, hot ? 0.15f : 0) : Colors.mix(Ui.SELECT, 0xFFFFFFFF, hot ? 0.1f : 0);
         Ui.rr(g, x, y, bw, bh, 8, bg, primary ? 0 : Ui.WIN_LINE);
-        Ui.center(g, label, x + bw / 2, y + (bh - 9) / 2, Ui.TEXT, 1f, true);
+        Ui.center(g, label, x + bw / 2, y + (bh - 9) / 2, primary ? Ui.ON_ACCENT : Ui.TEXT, 1f, true);
     }
 
     private boolean in(float fx, float fy, float x, float y) {

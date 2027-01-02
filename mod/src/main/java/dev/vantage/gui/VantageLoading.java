@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import dev.vantage.core.Modules;
+import dev.vantage.core.Theme;
 import dev.vantage.core.Ui;
 import dev.vantage.core.Vantage;
 import dev.vantage.module.client.ClickGuiModule;
@@ -149,6 +150,7 @@ public final class VantageLoading {
      */
     public static boolean render(GuiGraphics g, Minecraft mc, float actual, boolean fadeIn, long fadeInStart, long fadeOutStart, float delta) {
         if (!textures()) return false;
+        Theme.sync();
         long now = Util.getMillis();
         if (first < 0) { first = now; progress = 0; outWall = -1; Vantage.LOG.info("Vantage loading screen"); }
         long t = now - first;
@@ -167,7 +169,7 @@ public final class VantageLoading {
             else mc.gui.renderDeferredSubtitles();
             g.nextStratum();
         }
-        g.fill(0, 0, gw, gh, ARGB.color(Mth.ceil(bgA * 255), BG));
+        g.fill(0, 0, gw, gh, ARGB.color(Mth.ceil(bgA * 255), Ui.sheet(BG)));
 
         // how much of the small pieces is left: they leave quickly so the wordmark travels alone
         float gone = out >= 0 ? Ui.ease(out / (toTitle ? 0.22f : GONE)) : 0f;
@@ -181,7 +183,7 @@ public final class VantageLoading {
         float cx = W / 2f, cy = H * 0.455f;
 
         // light: the accent glow behind the wordmark breathes, a cooler one drifts slowly low on the right
-        float light = span(t, 0, 600) * (out >= 0 ? 1f - Ui.ease(out / 0.45f) : 1f) * (toTitle ? 1f : bgA);
+        float light = span(t, 0, 600) * (out >= 0 ? 1f - Ui.ease(out / 0.45f) : 1f) * (toTitle ? 1f : bgA) * (Ui.paper() ? 0.3f : 1f);
         float breathe = 1f + 0.03f * (float) Math.sin(t / 1100.0);
         float gs = Math.min(W, H) * 1.05f * breathe;
         blit(g, id("glow"), cx - gs / 2f, cy - gs / 2f, gs, gs, 512, 512, Ui.ACCENT, 0.42f * light);
@@ -221,7 +223,7 @@ public final class VantageLoading {
         // progress: a faint track that opens from the middle, the accent fill, a glowing head, the percentage under it
         float bIn = span(t, 640, 520), bw = 220 * u * bIn, bh = Math.max(2f, Math.round(1.5f * u));
         float bx = cx - bw / 2f, by = y0 + h0 + 74 * u;
-        fill(g, bx, by, bw, bh, ARGB.color(Mth.ceil(26 * bIn * rest), 0xFFFFFF));
+        fill(g, bx, by, bw, bh, ARGB.color(Mth.ceil(26 * bIn * rest), Ui.paper() ? Ui.TEXT : 0xFFFFFF));
         float fw = bw * progress;
         if (fw > 0.5f) {
             fill(g, bx, by, fw, bh, ARGB.color(Mth.ceil(255 * bIn * rest), Ui.ACCENT));

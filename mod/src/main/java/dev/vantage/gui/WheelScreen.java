@@ -5,6 +5,7 @@ import java.util.Deque;
 import java.util.List;
 
 import dev.vantage.core.Keys;
+import dev.vantage.core.Theme;
 import dev.vantage.core.Ui;
 import dev.vantage.module.donut.DonutWheel;
 import dev.vantage.module.donut.DonutWheel.Node;
@@ -93,7 +94,7 @@ public class WheelScreen extends Screen {
         editHover = Math.abs(dx) < 48 && dy > 32 && dy < 56;
 
         Ui.begin(g);
-        Ui.center(g, here().name.toUpperCase(), cx, cy - R - 34, Ui.SUB, 0.9f, false);
+        over(g, here().name.toUpperCase(), cx, cy - R - 34, Theme.TEXT_DIM, 0.9f);
         disc(g, cx, cy);
         List<Node> list = items();
         int n = list.size();
@@ -107,10 +108,15 @@ public class WheelScreen extends Screen {
         Node hot = hover >= 0 && hover < n ? list.get(hover) : null;
         Ui.center(g, hot != null ? hot.name : here().name, cx, cy - 38, Ui.TEXT, 1.25f, false);
         Ui.center(g, hot != null ? Ui.fit(hot.hint(), 130, 0.92f) : path.size() > 1 ? "Click to go back" : "Hover an action", cx, cy - 8, Ui.SUB, 0.92f, false);
-        Ui.rr(g, cx - 48, cy + 32, 96, 24, 4, editHover ? 0x40FFFFFF : 0x28101420, Ui.BORDER);
+        Ui.rr(g, cx - 48, cy + 32, 96, 24, 4, editHover ? Ui.sheet(0x40FFFFFF) : Ui.sheet(0x28101420), Ui.BORDER);
         Ui.text(g, "Edit wheel", cx - 40, cy + 40, Ui.SUB, 0.92f, false);
-        Ui.center(g, "Hover to use   |   Release to close   |   E: Edit", cx, cy + R + 26, Ui.fade(Ui.SUB, 0.75f), 0.85f, false);
+        over(g, "Hover to use   |   Release to close   |   E: Edit", cx, cy + R + 26, Ui.fade(Theme.TEXT_DIM, 0.75f), 0.85f);
         Ui.end(g);
+    }
+
+    /** A centred line beside the disc, straight on the world. */
+    private static void over(GuiGraphics g, String s, float x, float y, int color, float size) {
+        Ui.worldText(g, s, x - Ui.width(s, size, false) / 2, y, color, size, false);
     }
 
     /** The disc with its slices, drawn row by row in real pixels. */
@@ -121,7 +127,7 @@ public class WheelScreen extends Screen {
         int X = Math.round(cx * d), Y = Math.round(cy * d), RO = Math.round(R * d), RI = Math.round(HUB * d);
         int n = Math.max(1, items().size());
         double step = 2 * Math.PI / n;
-        int base = 0xD0141826, hub = 0xE0121624, lit = 0xE0262D45, edge = 0x70808AB0;
+        int base = Ui.sheet(0xD0141826), hub = Ui.sheet(0xE0121624), lit = Ui.sheet(0xE0262D45), edge = Ui.sheet(0x70808AB0);
         for (int y = -RO; y <= RO; y++) {
             int xo = (int) Math.sqrt((double) RO * RO - (double) y * y);
             int xi = Math.abs(y) < RI ? (int) Math.sqrt((double) RI * RI - (double) y * y) : -1;

@@ -16,6 +16,7 @@ import dev.vantage.core.Config;
 import dev.vantage.core.Module;
 import dev.vantage.core.Modules;
 import dev.vantage.core.Panic;
+import dev.vantage.core.Theme;
 import dev.vantage.gui.AboutScreen;
 import dev.vantage.gui.ChangelogScreen;
 import dev.vantage.gui.ClickGui;
@@ -29,6 +30,7 @@ import dev.vantage.module.cosmetic.KillEffect;
 import dev.vantage.module.cosmetic.Pet;
 import dev.vantage.module.finder.BaseFinder;
 import dev.vantage.module.finder.SoundDetector;
+import dev.vantage.setting.BetaSwitch;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -96,10 +98,11 @@ public class ReleaseRig implements FabricClientGameTest {
         game.runOnClient(mc -> {
             check(!Modules.betaUnlocked(), "this run has no beta unlock");
             check(!Modules.anyBeta(), "no module is marked as beta");
+            check(!Theme.paper() && !Modules.get(ClickGuiModule.class).paperLook.visible(), "without the beta switch the client keeps its normal look");
             for (Module m : Modules.everything()) {
                 check(!m.locked(), m.name + " is there for everybody");
                 check(!m.description.toLowerCase().contains("beta"), m.name + " does not call itself a beta");
-                for (var s : m.settings) if (s.visible()) check(!(s.name + " " + s.description).toLowerCase().contains("beta"), m.name + " > " + s.name + " does not call itself a beta");
+                for (var s : m.settings) if (s.visible() && !(s instanceof BetaSwitch)) check(!(s.name + " " + s.description).toLowerCase().contains("beta"), m.name + " > " + s.name + " does not call itself a beta");
             }
         });
         pass("Nothing is left in beta");

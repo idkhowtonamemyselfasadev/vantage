@@ -91,14 +91,14 @@ public class VantageWorldsScreen extends Screen implements VantageScreen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         if (minecraft.level == null) renderPanorama(g, delta);
-        g.fill(0, 0, width, height, 0x66050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x66050817));
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
         kit.begin(g, mx, my);
         Ui.alpha = Ui.ease(Math.min(1f, (System.currentTimeMillis() - opened) / 280f));
-        kit.window(g, "Singleplayer", status);
+        kit.window(g, "active", "Singleplayer", status);
         float x = kit.x0(), y = kit.y0();
         float lw = MenuKit.W() - 2 * MenuKit.PAD - 220, lx = x + MenuKit.PAD, ly = y + 92;
         int vis = visible();

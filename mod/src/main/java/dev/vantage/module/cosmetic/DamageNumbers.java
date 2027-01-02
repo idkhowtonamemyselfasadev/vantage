@@ -110,9 +110,9 @@ public class DamageNumbers extends Module {
             float o = Math.max(1f, s * 0.9f); // dark outline: the text drawn dark all around, then the colour on top
             for (int i = 0; i < 8; i++) {
                 double ang = i * Math.PI / 4;
-                Ui.text(g, p.text, at[0] - w / 2 + (float) Math.cos(ang) * o, at[1] + (float) Math.sin(ang) * o, shade, s, true);
+                Ui.worldText(g, p.text, at[0] - w / 2 + (float) Math.cos(ang) * o, at[1] + (float) Math.sin(ang) * o, shade, s, true);
             }
-            Ui.text(g, p.text, at[0] - w / 2, at[1], Colors.fade(col | 0xFF000000, a), s, true);
+            Ui.worldText(g, p.text, at[0] - w / 2, at[1], Colors.fade(col | 0xFF000000, a), s, true);
             drawn++;
         }
         Ui.end(g);

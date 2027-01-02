@@ -19,16 +19,24 @@ import net.minecraft.world.phys.Vec3;
 public final class Ui {
     // the themed part of the palette: Theme.apply writes these, everything reads them
     public static int BG = 0xE41B2132, BORDER = 0x60566080;
-    public static final int LINE = 0x24FFFFFF;
+    public static int LINE = 0x24FFFFFF;
     public static int GLASS = 0xD8151A28, FIELD = 0x70101522;
-    public static final int TEXT = 0xFFE8ECF4, SUB = 0xFFA3ACBE, FAINT = 0xFF8A93A8;
+    public static int TEXT = 0xFFE8ECF4, SUB = 0xFFA3ACBE, FAINT = 0xFF8A93A8;
+    /** Text on a button filled with the accent. */
+    public static int ON_ACCENT = 0xFFE8ECF4;
     public static int ACCENT = 0xFF7B6BFF, TITLE = 0xFF8D84F2;
     public static final int GREEN = 0xFFB1D069, YELLOW = 0xFFE5C05C, ORANGE = 0xFFE8963C, BLUE = 0xFF5088E6, GREY = 0xFF8A8F9C, TEAL = 0xFF62D6B0, RED = 0xFFE06A6A;
     // Click GUI
     public static int WIN = 0xF60B0A20, SIDE = 0xF2100F2C, CARD = 0xE8131230, CARD_LINE = 0xFF1F1E44, SELECT = 0xFF26245C, WIN_LINE = 0xFF1E1C44;
 
+    /** The paper look (beta) is on screen. */
+    public static boolean paper() { return Theme.paper(); }
+
     /** A hard-coded navy tone turned to the current theme (see Theme.tone). */
     public static int tone(int base) { return Theme.tone(base); }
+
+    /** A hard-coded dark or translucent tone that keeps its colour on every preset, turned to its sheet on paper (see Theme.sheet). */
+    public static int sheet(int base) { return Theme.sheet(base); }
 
     private static final FontDescription REG = new FontDescription.Resource(Identifier.fromNamespaceAndPath("vantage", "ui"));
     private static final FontDescription BOLD = new FontDescription.Resource(Identifier.fromNamespaceAndPath("vantage", "ui_bold"));
@@ -273,15 +281,23 @@ public final class Ui {
 
     public static void text(GuiGraphics g, String s, float x, float y, int color, float size, boolean bold) {
         if (spy != null) spy.add(s);
-        color = a(color);
+        color = a(Theme.ink(color));
         if (color >>> 24 == 0) return;
         int f = bold ? F_BOLD : F_REG;
         draw(g, c(s, f, step(f, size)), x, y, size, color);
     }
 
+    /** Text straight on the world, with no panel under it: the same light colours in every look. */
+    public static void worldText(GuiGraphics g, String s, float x, float y, int color, float size, boolean bold) {
+        if (spy != null) spy.add(s);
+        color = a(color);
+        int f = bold ? F_BOLD : F_REG;
+        if (color >>> 24 != 0) draw(g, c(s, f, step(f, size)), x, y, size, color);
+    }
+
     /** Headline text in the bundled Instrument Serif (OFL). Returns the width drawn. */
     public static float serif(GuiGraphics g, String s, float x, float y, int color, float size, boolean italic) {
-        color = a(color);
+        color = a(Theme.ink(color));
         int f = italic ? F_SERIF_IT : F_SERIF, st = step(f, size);
         if (color >>> 24 != 0) draw(g, c(s, f, st), x, y, size, color);
         return rawWidth(s, f, st) * size;
@@ -493,9 +509,41 @@ public final class Ui {
         g.pose().popMatrix();
     }
 
+    /**
+     * A 3D paper model (see PaperModel) around the centre cx, cy, about s wide, turned by yaw and tipped by pitch (radians). Every
+     * facet gets a soft edge of one real pixel, so the model stays smooth at any size.
+     */
+    public static void model(GuiGraphics g, String name, float cx, float cy, float s, float yaw, float pitch) {
+        if (alpha <= 0.004f) return;
+        float d = px(), k = s * d / 2;
+        g.pose().pushMatrix();
+        g.pose().scale(1f / d, 1f / d);
+        PaperFacets out = new PaperFacets(g, (int) Math.floor(cx * d - k * 1.5f), (int) Math.floor(cy * d - k * 1.5f), (int) Math.ceil(k * 3), (int) Math.ceil(k * 3));
+        for (PaperModel.Shade f : PaperModel.of(name).view(yaw, pitch)) {
+            float[] xy = new float[f.xy().length];
+            for (int i = 0; i < xy.length; i += 2) { xy[i] = cx * d + f.xy()[i] * k; xy[i + 1] = cy * d + f.xy()[i + 1] * k; }
+            out.add(xy, a(Theme.facet(f.mat(), f.light())), true);
+        }
+        out.submit(g);
+        g.pose().popMatrix();
+    }
+
+    /** The small Vantage mark at the head of a window: two chevrons in paper, one plain chevron in the normal look. */
+    public static void mark(GuiGraphics g, float x, float y) {
+        if (Theme.paper()) model(g, "mark", x + 7, y + 4, 22, sway(), 0.35f);
+        else chevron(g, x, y, 14, 3, ACCENT);
+    }
+
+    /** The slow sway of a model that stands on its own: an angle around the resting pose, still while animations are off or Calm is on. */
+    public static float sway() {
+        var m = Modules.get(dev.vantage.module.client.ClickGuiModule.class);
+        if (m != null && (!m.animations.on() || m.calm.on())) return -0.5f;
+        return -0.5f + 0.35f * (float) Math.sin(System.currentTimeMillis() % 1_000_000_000L / 1700.0);
+    }
+
     /** A soft drop under a card: one wider, slightly lower rounded rect at low alpha, so panels lift off the world. */
     public static void shadow(GuiGraphics g, float x, float y, float w, float h, float r) {
-        rr(g, x - 1, y + 1.5f, w + 2, h + 2, r + 1, 0x38000000, 0);
+        rr(g, x - 1, y + 1.5f, w + 2, h + 2, r + 1, sheet(0x38000000), 0);
     }
 
     /** The standard HUD panel: a shadow, the glass and a hairline. */
@@ -524,7 +572,7 @@ public final class Ui {
 
     /** t runs from 0 (off) to 1 (on), so the switch can slide. */
     public static void toggle(GuiGraphics g, float x, float y, float t) {
-        rr(g, x, y, 30, 15, 7.5f, Colors.mix(0xFF0A0D1E, ACCENT, t), Colors.mix(0xFF23284A, 0x0023284A, t));
+        rr(g, x, y, 30, 15, 7.5f, Colors.mix(sheet(0xFF0A0D1E), ACCENT, t), Colors.mix(sheet(0xFF23284A), sheet(0x0023284A), t));
         rr(g, x + 4 + 14 * t, y + 3, 9, 9, 4.5f, 0xFFF4F4FA, 0);
     }
 

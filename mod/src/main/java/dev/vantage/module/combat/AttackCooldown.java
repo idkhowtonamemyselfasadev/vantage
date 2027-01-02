@@ -34,7 +34,7 @@ public class AttackCooldown extends Module {
         float charge = charge();
         // vanilla allows crits and sweeps above 90 %, so that is where the colour changes
         int color = charge >= 1 ? Ui.GREEN : charge > 0.9f ? Ui.YELLOW : Ui.RED;
-        Ui.rr(g, x, y, w, 4, 2, 0xC0262A4C, 0);
+        Ui.rr(g, x, y, w, 4, 2, Ui.sheet(0xC0262A4C), 0);
         if (charge > 0) Ui.rr(g, x, y, Math.max(4, w * charge), 4, 2, color, 0);
         if (!time.on()) return;
         String text = charge >= 1 ? "Ready" : Fmt.fixed(CombatMath.secondsLeft(charge, mc.player.getCurrentItemAttackStrengthDelay()), 1) + " s";

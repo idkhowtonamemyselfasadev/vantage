@@ -32,7 +32,7 @@ public class FindLogScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x58050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x58050817));
     }
 
     @Override
@@ -58,7 +58,7 @@ public class FindLogScreen extends Screen {
             FindLog.Entry e = all.get(all.size() - 1 - i);
             float rx = x + PAD, rw = W - 2 * PAD;
             boolean hov = fx >= rx && fx < rx + rw && fy >= ry && fy < ry + ROW;
-            Ui.rr(g, rx, ry, rw, ROW, 7, hov ? 0xF0191838 : Ui.CARD, Ui.CARD_LINE);
+            Ui.rr(g, rx, ry, rw, ROW, 7, hov ? Ui.sheet(0xF0191838) : Ui.CARD, Ui.CARD_LINE);
             Ui.text(g, e.kind(), rx + 14, ry + 10, Ui.TEXT, 1f, true);
             float cx = rx + 110;
             int d = e.distance();

@@ -52,7 +52,7 @@ public class Radar extends Module {
         float x = at[0], y = at[1];
         float cx = x + s / 2f, cy = y + s / 2f, rad = s / 2f;
         // a round disc with a soft drop, a ring at half range and faint cross hairlines, all inside the circle
-        Ui.rr(g, x - 1, y + 1.5f, s + 2, s + 2, rad + 1, 0x38000000, 0);
+        Ui.rr(g, x - 1, y + 1.5f, s + 2, s + 2, rad + 1, Ui.sheet(0x38000000), 0);
         Ui.rr(g, x, y, s, s, rad, Ui.BG, Ui.BORDER);
         float in = rad * 0.7071f;
         Ui.vline(g, cx, cy - in, 2 * in, Ui.LINE);
@@ -124,7 +124,7 @@ public class Radar extends Module {
             Ui.center(g, text, px, py - 4, col, 0.8f, false);
             return;
         }
-        Ui.rr(g, px - 2.2f, py - 2.2f, 4.4f, 4.4f, 2.2f, 0x90000000, 0);
+        Ui.rr(g, px - 2.2f, py - 2.2f, 4.4f, 4.4f, 2.2f, Ui.sheet(0x90000000), 0);
         Ui.rr(g, px - 1.5f, py - 1.5f, 3, 3, 1.5f, col, 0);
         if (text != null) Ui.text(g, text, px + 4, py - 4, col, 0.7f, false);
     }

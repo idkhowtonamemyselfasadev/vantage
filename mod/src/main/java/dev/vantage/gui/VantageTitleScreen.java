@@ -44,7 +44,7 @@ public class VantageTitleScreen extends TitleScreen implements VantageScreen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         if (minecraft.level == null) renderPanorama(g, delta);
-        g.fill(0, 0, width, height, 0x66050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x66050817));
     }
 
     @Override
@@ -59,6 +59,7 @@ public class VantageTitleScreen extends TitleScreen implements VantageScreen {
         float a = fromLoading ? VantageLoading.landed(now) : in(now, 0), ly = y + H * 0.16f + (fromLoading ? 0 : LIFT * (1 - a));
         Ui.alpha = a;
         Ui.serif(g, "Vantage", cx - Ui.serifWidth("Vantage", 4.6f, false) / 2, ly, Ui.TEXT, 4.6f, false);
+        if (Ui.paper()) Ui.model(g, "mark", cx, ly - 34, 84, Ui.sway(), 0.35f);
         a = in(now, 90);
         Ui.alpha = a;
         Ui.center(g, "finders, leaks and a clean view", cx, y + H * 0.16f + 78 + LIFT * (1 - a), Ui.SUB, 1f, false);
