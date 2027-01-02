@@ -36,10 +36,10 @@ export const defs={
  book(g){/* popup cosmetic scene */
   box(g,'#f5d9cf',-2.6,.1,0,5,.2,5.6,.04);box(g,'#fff',2.6,.1,0,5,.2,5.6,.04);box(g,'#eee',0,.05,0,.4,.1,5.6,.04)}
 };
-export function shot(name,w,h,{yaw=-.6,pitch=.42,view=4.2,cy=1.35,shadow=.16,extra}={}){
+export function shot(name,w,h,{yaw=-.6,pitch=.42,view=4.2,cy=1.35,shadow=.16,shift=0,extra}={}){
  const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(w*2,h*2);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.NoToneMapping;
  const s=new T.Scene(),g=new T.Group();(extra||defs[name])(g,{box,add,px,ring,star,edges,grass,tree,T,defs});s.add(g);
- const c=new T.OrthographicCamera(-view*w/h/2,view*w/h/2,view/2,-view/2,.1,100);const d=30;c.position.set(Math.sin(-yaw)*Math.cos(pitch)*d,cy+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);c.lookAt(0,cy,0);
+ const c=new T.OrthographicCamera(-view*w/h*(.5-shift),view*w/h*(.5+shift),view/2,-view/2,.1,100);const d=30;c.position.set(Math.sin(-yaw)*Math.cos(pitch)*d,cy+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);c.lookAt(0,cy,0);
  s.add(new T.HemisphereLight('#ffffff','#d8d2ee',2.1));const l=new T.DirectionalLight('#fff6e8',1.9);l.position.set(-6,22,9);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.radius=5;const k=view;Object.assign(l.shadow.camera,{left:-k,right:k,top:k,bottom:-k,near:.1,far:60});l.shadow.bias=-.0006;l.shadow.normalBias=.03;s.add(l);
  const bb=new T.Box3().setFromObject(g);const f=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({color:'#2a2455',opacity:shadow}));f.rotation.x=-Math.PI/2;f.position.y=bb.min.y-.01;f.receiveShadow=true;s.add(f);
  r.render(s,c);const u=r.domElement.toDataURL();r.dispose();r.forceContextLoss();return u}

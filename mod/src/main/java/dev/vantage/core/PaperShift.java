@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * The change between the normal and the paper look: a sheet of paper unfolds across the screen like a leporello, the colours change
- * while it covers everything, and it folds up again on the far side. Plays only in the menu, where the switch is; anywhere else, with
+ * while it covers everything, and it folds back into the edge where the menu's own sheet lies. Plays only in the menu, where the switch is; anywhere else, with
  * Animations off or Calm on, the look changes at once.
  */
 public final class PaperShift {
@@ -74,8 +74,8 @@ public final class PaperShift {
         float d = win.getGuiScale(), W = win.getWidth(), H = win.getHeight();
         double angle = (1 - open) * Math.PI / 2;
         float panel = W / PANELS, wide = panel * (float) Math.cos(angle), deep = (float) Math.sin(angle);
-        // paper comes in from the left and leaves to the right; going back to the normal look it is the other way round
-        boolean fromLeft = target != closing;
+        // it unfolds out of the left edge, where the menu's sheet lies, and folds back into it; going back to the normal look it leaves to the right
+        boolean fromLeft = target || !closing;
         g.nextStratum();
         g.pose().pushMatrix();
         g.pose().scale(1f / d, 1f / d);

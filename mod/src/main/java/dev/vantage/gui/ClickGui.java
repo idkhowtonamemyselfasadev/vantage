@@ -1167,7 +1167,7 @@ public class ClickGui extends Screen {
         Module m = page;
         float ry = y;
         if (!m.visibleParts().isEmpty()) {
-            sectionTitle(g, "Scanners", x, ry, w);
+            sectionTitle(g, "Scanners", x + (Ui.paper() ? 10 : 0), ry, w);
             ry += HEAD - 4;
             for (Module.Part p : m.visibleParts()) ry = partCard(g, m, p, x, ry, w);
             ry += 4;
@@ -1258,7 +1258,7 @@ public class ClickGui extends Screen {
         for (Setting<?> s : m.settings) {
             if (!s.visible() || ownSwitch(m, s)) continue;
             if (s instanceof Header) {
-                if (ry + HEAD > clipTop && ry < clipBottom) sectionTitle(g, s.name, x, ry + 4, w);
+                if (ry + HEAD > clipTop && ry < clipBottom) sectionTitle(g, s.name, x + (Ui.paper() ? 10 : 0), ry + 4, w);
                 ry += HEAD;
                 continue;
             }
@@ -1511,12 +1511,13 @@ public class ClickGui extends Screen {
 
     /** Headline, the count or the last answer under it, and the "Save current as..." box where the search pill sits elsewhere. */
     private void configsHeader(GuiGraphics g, float x, float y, float w) {
-        headline(g, "Configs", "", x, y + 20);
+        if (Ui.paper()) Ui.text(g, "Configs", x, y + 18, Ui.TEXT, 3.6f, true);
+        else headline(g, "Configs", "", x, y + 20);
         List<Profiles.Info> l = Profiles.list();
         boolean fresh = cfgMsg != null && System.currentTimeMillis() - cfgMsgAt < 5000;
         String line = fresh ? cfgMsg : l.size() + (l.size() == 1 ? " config" : " configs")
                 + (Profiles.active().isEmpty() ? "" : "  ·  active: " + Profiles.active() + (Profiles.edited() ? " (edited)" : ""));
-        Ui.text(g, Ui.fit(line, w - 290, 0.84f), x + 1, y + 52, fresh ? (cfgMsgBad ? Ui.YELLOW : Ui.TITLE) : Ui.FAINT, 0.84f, false);
+        Ui.text(g, Ui.fit(line, w - 290, 0.84f), x + 1, y + (Ui.paper() ? 60 : 52), fresh ? (cfgMsgBad ? Ui.YELLOW : Ui.TITLE) : Ui.FAINT, 0.84f, false);
 
         float sw = 260, sx = x + w - sw, sy = y + 23;
         boolean typing = !cfgName.isEmpty() && cfgRename == null;

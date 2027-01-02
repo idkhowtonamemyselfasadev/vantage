@@ -2,9 +2,10 @@
 <body style="margin:0;background:#fff;display:flex;flex-wrap:wrap;align-items:flex-start;font:9px sans-serif"><script type=module>import {art} from './art.js';import {shot,T} from './models.js';
 window.make=(n,px,sh)=>{const g=new T.Group();art[n](g);const o={yaw:-.45,pitch:.38,extra:art[n],shadow:sh};
  // frame each model by its own size
- const b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3()),r=b.getBoundingSphere(new T.Sphere()).radius;
+ let b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3()),r=b.getBoundingSphere(new T.Sphere()).radius;
+ if(n=='trail_finder')r*=1.15;
  if(n=='world'){o.yaw=-.72;o.pitch=.5}
- return shot(n,px/2,px/2,{...o,view:r*2.12,cy:c.y-.02*r})};
+ return shot(n,px/2,px/2,{...o,shift:.05,view:r*2.22,cy:c.y-.02*r})};
 window.names=Object.keys(art);
 if(!location.search.includes('bake'))for(const n of names){try{const d=document.createElement('div');d.style.cssText='width:98px;height:112px';const i=new Image;i.src=make(n,196,.2);i.style.width='98px';d.append(i,n);document.body.append(d)}catch(e){console.error(n,e.message)}}
 await new Promise(r=>setTimeout(r,300));window.done=1</script>
