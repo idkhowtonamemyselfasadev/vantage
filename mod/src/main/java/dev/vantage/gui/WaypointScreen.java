@@ -34,7 +34,7 @@ public class WaypointScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x58050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x58050817));
     }
 
     @Override
@@ -43,20 +43,21 @@ public class WaypointScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0();
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "Waypoints", x + PAD, y + 22, Ui.TEXT, 2f, false);
-        Ui.text(g, "Beams and distance labels in the world; saved per server", x + PAD, y + 52, Ui.FAINT, 0.84f, false);
+        float lx = x + PAD + Ui.lead(g, "waypoints", x + PAD, y + 42, 40);
+        Ui.serif(g, "Waypoints", lx, y + 22, Ui.TEXT, 2f, false);
+        Ui.text(g, "Beams and distance labels in the world; saved per server", lx, y + 52, Ui.FAINT, 0.84f, false);
         Ui.right(g, dev.vantage.core.Streamer.serverLabel(dev.vantage.core.Config.serverKey()), x + W - PAD, y + 28, Ui.FAINT, 0.84f, false);
 
         // name field and the add / rename button
         boolean typing = !name.isEmpty();
         float fw = W - 2 * PAD - BTN - 8;
-        Ui.rr(g, x + PAD, y + 72, fw, 28, 14, 0x40101522, typing || renaming != null ? Ui.ACCENT : 0xFF262A52);
+        Ui.rr(g, x + PAD, y + 72, fw, 28, 14, Ui.sheet(0x40101522), typing || renaming != null ? Ui.ACCENT : Ui.sheet(0xFF262A52));
         boolean caret = typing && System.currentTimeMillis() / 500 % 2 == 0;
         String hint = renaming != null ? "New name for " + renaming.name : "Name for a waypoint at your position";
         Ui.text(g, typing ? name + (caret ? "_" : "") : hint, x + PAD + 14, y + 81, typing ? Ui.TEXT : Ui.FAINT, 0.94f, false);
         float bx = x + W - PAD - BTN;
         boolean addHover = fx >= bx && fx < bx + BTN && fy >= y + 72 && fy < y + 100;
-        Ui.rr(g, bx, y + 72, BTN, 28, 14, addHover ? 0xFF3B3786 : Ui.SELECT, 0xFF3B3786);
+        Ui.rr(g, bx, y + 72, BTN, 28, 14, addHover ? Ui.sheet(0xFF3B3786) : Ui.SELECT, Ui.sheet(0xFF3B3786));
         Ui.center(g, renaming != null ? "Rename" : "Add here", bx + BTN / 2, y + 81, Ui.TEXT, 0.94f, true);
 
         List<Waypoint> list = wm().list();
@@ -67,8 +68,8 @@ public class WaypointScreen extends Screen {
         for (int i = scroll; i < list.size() && i < scroll + vis; i++) {
             Waypoint w = list.get(i);
             boolean hov = fx >= x + PAD && fx < x + W - PAD && fy >= ry && fy < ry + ROW;
-            Ui.rr(g, x + PAD, ry, W - 2 * PAD, ROW, 7, hov ? 0xF0191838 : Ui.CARD, renaming == w ? 0xFF3B3786 : Ui.CARD_LINE);
-            Ui.rr(g, x + PAD + 10, ry + 9, 14, 14, 4, 0xFF000000 | w.color, 0x40FFFFFF); // colour swatch, click = next colour
+            Ui.rr(g, x + PAD, ry, W - 2 * PAD, ROW, 7, hov ? Ui.sheet(0xF0191838) : Ui.CARD, renaming == w ? Ui.sheet(0xFF3B3786) : Ui.CARD_LINE);
+            Ui.rr(g, x + PAD + 10, ry + 9, 14, 14, 4, 0xFF000000 | w.color, Ui.sheet(0x40FFFFFF)); // colour swatch, click = next colour
             Ui.text(g, Ui.fit(w.name, 170, 1f), x + PAD + 32, ry + 11, w.visible ? Ui.TEXT : Ui.FAINT, 1f, false);
             String c = dev.vantage.core.Streamer.coords(w.x + " " + w.y + " " + w.z) + "  " + w.dim.replace("minecraft:", "").replace("the_", "");
             Ui.text(g, c, x + PAD + 212, ry + 11, Ui.SUB, 0.86f, false);

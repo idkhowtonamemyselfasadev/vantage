@@ -112,7 +112,7 @@ public class TargetHud extends Module {
 
         float tx = x + 12;
         if (t instanceof AbstractClientPlayer pl) {
-            Ui.rr(g, x + 10, y + 8, 30, 30, 5, 0xFF0A0D1E, 0);
+            Ui.rr(g, x + 10, y + 8, 30, 30, 5, Ui.sheet(0xFF0A0D1E), 0);
             PlayerFaceRenderer.draw(g, pl.getSkin(), (int) x + 12, (int) y + 10, 26);
             tx = x + 48;
         }
@@ -139,7 +139,7 @@ public class TargetHud extends Module {
         float barW = x + w - 10 - tx;
         float by = y + 22;
         int hpCol = hp / max > 0.6f ? Ui.GREEN : hp / max > 0.3f ? Ui.YELLOW : Ui.RED;
-        Ui.rr(g, tx, by, barW, 4, 2, 0xFF262A4C, 0);
+        Ui.rr(g, tx, by, barW, 4, 2, Ui.sheet(0xFF262A4C), 0);
         if (trailHp > shownHp + 0.05f) Ui.rr(g, tx, by, Math.max(4, barW * Math.min(1f, trailHp / max)), 4, 2, Ui.fade(Ui.RED, 0.55f), 0);
         Ui.rr(g, tx, by, Math.max(4, barW * Math.min(1f, shownHp / max)), 4, 2, hpCol, 0);
         if (abs > 0) Ui.rr(g, tx, by + 5, Math.max(2, barW * Math.min(1f, abs / max)), 1.5f, 0.7f, Ui.YELLOW, 0);

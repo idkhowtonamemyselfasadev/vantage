@@ -52,7 +52,7 @@ public class AboutScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x90050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x90050817));
     }
 
     private void text(GuiGraphics g, String s, float x, float y, int col, float sc, boolean bold) {
@@ -79,12 +79,12 @@ public class AboutScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0(), cx = x + PAD;
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "About this build", cx, y + 22, Ui.TEXT, 2f, false);
+        Ui.serif(g, "About this build", cx + Ui.lead(g, "mark", cx, y + 35, 32), y + 22, Ui.TEXT, 2f, false);
         lines.add("About this build");
         float ry = y + 76;
         String[][] rows = {{"Version", version()}, {"Running jar", shaShort().matches("[0-9a-f]{12}") ? "sha256 " + shaShort() : shaShort()}, {"Config folder", configFolder()}};
         for (String[] r : rows) {
-            Ui.rr(g, cx, ry, W - 2 * PAD, 40, 8, 0x40101522, Ui.CARD_LINE);
+            Ui.rr(g, cx, ry, W - 2 * PAD, 40, 8, Ui.sheet(0x40101522), Ui.CARD_LINE);
             text(g, r[0], cx + 16, ry + 8, Ui.SUB, 0.8f, false);
             text(g, Ui.fit(r[1], W - 2 * PAD - 32, 0.95f), cx + 16, ry + 22, Ui.TEXT, 0.95f, false);
             ry += 48;

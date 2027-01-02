@@ -11,6 +11,11 @@ base {
     archivesName = project.archives_base_name
 }
 
+loom {
+    // the two fields of GuiGraphics that PaperFacets draws through
+    accessWidenerPath = file('src/main/resources/vantage.accesswidener')
+}
+
 repositories {
     mavenCentral()
     // Sodium is published on Modrinth's Maven; only that group is taken from there.

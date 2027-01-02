@@ -3652,7 +3652,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
         Ui.text(g, "BaseFinder", x + 9, y + 7, Ui.TITLE, 1.1f, false);
         String tag = "Scanning";
         float pw = Ui.width(tag, 0.95f, false) + 12;
-        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, 0x30808CFF, 0);
+        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, Ui.sheet(0x30808CFF), 0);
         Ui.text(g, tag, x + w - pw - 3, y + 10, Ui.TITLE, 0.95f, false);
         Ui.text(g, "Looking for strong signals", x + 9, y + 30, Ui.TEXT, 0.95f, false);
         Ui.text(g, "Findings appear here as you explore.", x + 9, y + 45, Ui.SUB, 0.87f, false);
@@ -3674,7 +3674,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
             Ui.text(g, name, x + 8, y + 6, Ui.TEXT, 0.95f, false);
             Ui.right(g, dist, x + w - 8, y + 7, Ui.SUB, 0.75f, false);
             float hp = Math.max(0, Math.min(1, p.getHealth() / p.getMaxHealth()));
-            Ui.rect(g, x + 8, y + 19, w - 16, 2, 0x30FFFFFF);
+            Ui.rect(g, x + 8, y + 19, w - 16, 2, Ui.sheet(0x30FFFFFF));
             Ui.rect(g, x + 8, y + 19, (w - 16) * hp, 2, Ui.ACCENT);
             var held = p.getMainHandItem();
             if (!held.isEmpty()) {
@@ -3703,13 +3703,13 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
         Ui.text(g, "BaseFinder", x + 9, y + 7, Ui.TITLE, 1.1f, false);
         String near = views.size() + " nearby";
         float pw = Ui.width(near, 0.95f, false) + 12;
-        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, 0x30808CFF, 0);
+        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, Ui.sheet(0x30808CFF), 0);
         Ui.text(g, near, x + w - pw - 3, y + 10, Ui.TITLE, 0.95f, false);
         for (int i = 0; i < rows; i++) {
             View v = views.get(i);
             float ry = y + 30 + i * row;
             if (i == 0 || v.pct() >= 99 && i < 2) {
-                Ui.rr(g, x + 6, ry, w - 12, row - 4, 4, 0x18FFFFFF, 0);
+                Ui.rr(g, x + 6, ry, w - 12, row - 4, 4, Ui.sheet(0x18FFFFFF), 0);
                 Ui.rect(g, x + 7, ry + 4, 1.5f, row - 12, v.color());
             }
             Ui.text(g, String.valueOf(i + 1), x + 13, ry + 5, i == 0 ? v.color() : Ui.FAINT, 0.85f, false);
@@ -3718,7 +3718,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
             String line = v.dir() + " " + v.dist() + "m  /  " + v.yRange() + "  /  " + v.sections();
             Ui.text(g, line, x + 30, ry + 17, Ui.SUB, 0.87f, false);
             float bw = w - 42;
-            Ui.rect(g, x + 30, ry + 28, bw, 1, 0x30FFFFFF);
+            Ui.rect(g, x + 30, ry + 28, bw, 1, Ui.sheet(0x30FFFFFF));
             Ui.rect(g, x + 30, ry + 27.5f, bw * v.pct() / 100f, 1.5f, v.color());
         }
         if (more) {
@@ -3741,7 +3741,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
         Ui.text(g, v.label(), x + 9, y + 8, Ui.TITLE, 1.1f, false);
         String pct = v.pct() + "%";
         float pw = Ui.width(pct, 1f, false) + 10;
-        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, 0x18FFFFFF, 0);
+        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, Ui.sheet(0x18FFFFFF), 0);
         Ui.text(g, pct, x + w - pw - 4, y + 10, v.color(), 1f, false);
         Ui.text(g, v.dir() + "  " + v.dist() + "m", x + 9, y + 30, Ui.SUB, 0.9f, false);
         Ui.right(g, v.yRange() + "  " + v.sections(), x + w - 9, y + 30, Ui.SUB, 0.9f, false);
@@ -4097,13 +4097,13 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
         Ui.text(g, "BaseFinder", x + 9, y + 7, Ui.TITLE, 1.1f, false);
         String near = sites.size() + (sites.size() == 1 ? " place" : " places");
         float pw = Ui.width(near, 0.95f, false) + 12;
-        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, 0x30808CFF, 0);
+        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, Ui.sheet(0x30808CFF), 0);
         Ui.text(g, near, x + w - pw - 3, y + 10, Ui.TITLE, 0.95f, false);
         for (int i = 0; i < rows; i++) {
             BaseSites.Site s = sites.get(i);
             float ry = y + 30 + i * row;
             if (i == 0 || s.pct() >= 99 && i < 2) {
-                Ui.rr(g, x + 6, ry, w - 12, row - 4, 4, 0x18FFFFFF, 0);
+                Ui.rr(g, x + 6, ry, w - 12, row - 4, 4, Ui.sheet(0x18FFFFFF), 0);
                 Ui.rect(g, x + 7, ry + 4, 1.5f, row - 12, s.color());
             }
             Ui.text(g, String.valueOf(i + 1), x + 13, ry + 5, i == 0 ? s.color() : Ui.FAINT, 0.85f, false);
@@ -4111,7 +4111,7 @@ public class BaseFinder extends Module implements dev.vantage.render.R3.Policy {
             Ui.right(g, s.pctText(), x + w - 10, ry + 5, s.color(), 1f, false);
             Ui.text(g, Ui.fit(s.subtitle(), w - 42, 0.87f), x + 30, ry + 17, Ui.SUB, 0.87f, false);
             float bw = w - 42;
-            Ui.rect(g, x + 30, ry + 28, bw, 1, 0x30FFFFFF);
+            Ui.rect(g, x + 30, ry + 28, bw, 1, Ui.sheet(0x30FFFFFF));
             Ui.rect(g, x + 30, ry + 27.5f, bw * s.pct() / 100f, 1.5f, s.color());
         }
         if (more) {

@@ -15,7 +15,8 @@ public class ClickGuiModule extends Module {
     public final NumberSetting size = add(new NumberSetting("Menu size", "How big the menu is on screen", 1, 0.7, 1.5, 0.05));
     public final BoolSetting blur = add(new BoolSetting("Dim world", "Darken the game behind the GUI", true));
     public final BoolSetting animations = add(new BoolSetting("Animations", "Fades and slides in the menu", true));
-    public final dev.vantage.setting.BetaSwitch betaFeatures = add(new dev.vantage.setting.BetaSwitch("Beta features", "Unfinished features. They can be wrong, change or disappear. Applies at the next game start")).visibleIf(dev.vantage.core.Modules::anyBeta);
+    public final dev.vantage.setting.BetaSwitch betaFeatures = add(new dev.vantage.setting.BetaSwitch("Beta features", "Things that are not finished yet and can still change. Right now: the paper look for the whole client"));
+    public final BoolSetting paperLook = add(new BoolSetting("Paper look", "White paper, ink and small 3D paper models for the menu, the screens and the HUD; off = the normal look", true)).visibleIf(dev.vantage.core.Modules::betaLook);
     public final dev.vantage.setting.InfoSetting betaRestart = add(new dev.vantage.setting.InfoSetting("Restart needed", "The switch above is saved, but the modules are only added when the game starts", () -> "Restart the game to apply")).visibleIf(dev.vantage.core.Modules::betaNeedsRestart);
     public final dev.vantage.setting.ActionSetting sendFeedback = add(new dev.vantage.setting.ActionSetting("Send feedback", "Write to the developer: only your text and the version numbers are sent, nothing about you", () -> mc.setScreen(new dev.vantage.gui.FeedbackScreen(mc.screen))));
     public final BoolSetting screens = add(new BoolSetting("Vantage screens", "Title, singleplayer and multiplayer screens in the menu's look; off = vanilla screens", true));
@@ -42,6 +43,10 @@ public class ClickGuiModule extends Module {
     });
 
     public final BoolSetting calm = add(new BoolSetting("Calm", "Cosmetics stop flashing, pulsing and blinking and fade instead (low health, find pulse, hit marker, damage numbers, pay pop, kill effect, loot sparkle, pet hops, star twinkle)", false)).withId("calm-beta");
+
+    {
+        paperLook.storedIf(dev.vantage.core.Modules::betaLook);
+    }
 
     /** Calm is on. */
     public static boolean calmOn() {

@@ -53,25 +53,33 @@ public final class MenuKit {
         return v;
     }
 
-    /** The full-screen tint, the headline and a small line under it. */
-    public void window(GuiGraphics g, String title, String sub) {
+    /** The full-screen tint, the headline and a small line under it; on paper a model stands beside them. */
+    public void window(GuiGraphics g, String model, String title, String sub) {
         float x = x0(), y = y0();
         Ui.rect(g, 0, 0, Ui.W(), Ui.H(), tint());
-        Ui.serif(g, title, x + PAD, y + 24, Ui.TEXT, 2.3f, false);
-        if (sub != null) Ui.text(g, sub, x + PAD, y + 62, Ui.FAINT, 0.86f, false);
+        float tx = x + PAD;
+        if (Ui.paper()) {
+            Ui.model(g, model, tx + 24, y + 47, 50, Ui.sway(), 0.42f);
+            tx += 64;
+        }
+        Ui.serif(g, title, tx, y + 24, Ui.TEXT, 2.3f, false);
+        if (sub != null) Ui.text(g, sub, tx, y + 62, Ui.FAINT, 0.86f, false);
     }
 
     /** A rounded button; accent = the main action; enabled = false draws it dim and ignores clicks. */
     public void button(GuiGraphics g, String id, String label, float x, float y, float w, boolean accent, boolean enabled) {
         boolean hot = enabled && over(x, y, w, BTN);
         float hv = glow(id, hot);
+        if (!enabled && Ui.paper()) accent = false; // a pale block of ink would hide its label
         int base = accent ? Colors.mix(Ui.tone(0xF0231F5C), Ui.tone(0xF02E2A78), hv) : Colors.mix(Ui.CARD, Ui.tone(0xF0191838), hv);
         int line = accent ? Colors.mix(Ui.tone(0xFF3B3786), Ui.tone(0xFF6C63D8), hv) : Colors.mix(Ui.CARD_LINE, Ui.tone(0xFF3B3786), hv);
+        boolean paper = Ui.paper();
+        if (accent && paper) line = base; // on paper the main action is a solid block of ink
         float a = Ui.alpha;
         if (!enabled) Ui.alpha = a * 0.45f;
         Ui.rr(g, x, y, w, BTN, 9, base, line);
-        if (accent) Ui.rr(g, x + 1.5f, y + 9, 3, BTN - 18, 1.5f, Ui.ACCENT, 0);
-        Ui.center(g, label, x + w / 2, y + 11, Ui.TEXT, 1f, accent);
+        if (accent && !paper) Ui.rr(g, x + 1.5f, y + 9, 3, BTN - 18, 1.5f, Ui.ACCENT, 0);
+        Ui.center(g, label, x + w / 2, y + 11, accent ? Ui.ON_ACCENT : Ui.TEXT, 1f, accent);
         Ui.alpha = a;
         if (enabled) hits.add(new Hit(id, x, y, w, BTN));
     }
@@ -80,7 +88,7 @@ public final class MenuKit {
     public void pill(GuiGraphics g, String id, String label, float x, float y, float w, int color) {
         boolean hot = over(x, y, w, 24);
         float hv = glow(id, hot);
-        Ui.rr(g, x, y, w, 24, 12, Colors.mix(0x30000000, 0x50000000, hv), Colors.mix(Ui.fade(color, 0.5f), color, hv));
+        Ui.rr(g, x, y, w, 24, 12, Colors.mix(Ui.sheet(0x30000000), Ui.sheet(0x50000000), hv), Colors.mix(Ui.fade(color, 0.5f), color, hv));
         Ui.center(g, label, x + w / 2, y + 7, Colors.mix(Ui.fade(color, 0.85f), color, hv), 0.86f, true);
         hits.add(new Hit(id, x, y, w, 24));
     }

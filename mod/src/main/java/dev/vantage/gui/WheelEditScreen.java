@@ -57,7 +57,7 @@ public class WheelEditScreen extends Screen {
 
     private void button(GuiGraphics g, String label, float x, float y, float w, float h, int bg, int color, Runnable run) {
         boolean hot = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-        Ui.rr(g, x, y, w, h, 3.5f, hot ? 0x40FFFFFF : bg, Ui.BORDER);
+        Ui.rr(g, x, y, w, h, 3.5f, hot ? Ui.sheet(0x40FFFFFF) : bg, Ui.BORDER);
         Ui.text(g, label, x + 8, y + h / 2 - 4, color, 0.95f, false);
         hits.add(new Hit(x, y, w, h, run));
     }
@@ -82,27 +82,27 @@ public class WheelEditScreen extends Screen {
         hits.clear();
         Ui.begin(g);
         float x = (Ui.W() - W) / 2, y = (Ui.H() - H) / 2 + 8;
-        Ui.rr(g, x, y, W, H, 8, 0xE8141826, Ui.BORDER);
+        Ui.rr(g, x, y, W, H, 8, Ui.sheet(0xE8141826), Ui.BORDER);
         Ui.text(g, "EDIT DONUT WHEEL", x + 15, y + 15, Ui.SUB, 0.9f, false);
         Ui.text(g, trail(), x + 15, y + 36, Ui.TEXT, 1f, false);
-        if (path.size() > 1) button(g, "<  Back", x + W - 105, y + 17, 90, 30, 0x20FFFFFF, Ui.TEXT, () -> { path.pop(); selected = null; typing = 0; });
+        if (path.size() > 1) button(g, "<  Back", x + W - 105, y + 17, 90, 30, Ui.sheet(0x20FFFFFF), Ui.TEXT, () -> { path.pop(); selected = null; typing = 0; });
         Ui.hline(g, x + 15, y + 62, W - 30, Ui.LINE);
         Ui.vline(g, x + 221, y + 72, H - 136, Ui.LINE);
 
         float ly = y + 73;
         for (Node n : new ArrayList<>(here().kids)) {
             float w = n.folder() ? 151 : 193;
-            int bg = n == selected ? 0x50808CFF : 0x20FFFFFF;
+            int bg = n == selected ? Ui.sheet(0x50808CFF) : Ui.sheet(0x20FFFFFF);
             button(g, n.name, x + 13, ly, w, 31, bg, Ui.TEXT, () -> { selected = n; typing = 0; });
-            if (n.folder()) button(g, ">", x + 13 + 157, ly, 36, 31, 0x20FFFFFF, Ui.SUB, () -> { path.push(n); selected = null; typing = 0; });
+            if (n.folder()) button(g, ">", x + 13 + 157, ly, 36, 31, Ui.sheet(0x20FFFFFF), Ui.SUB, () -> { path.push(n); selected = null; typing = 0; });
             ly += 34;
         }
         float by = y + H - 196;
         if (path.size() == 1) {
-            button(g, "+ Action", x + 13, by, 93, 31, 0x20FFFFFF, Ui.TEXT, () -> { add(new Node("Action", "/")); typing = 2; });
-            button(g, "+ Folder", x + 113, by, 93, 31, 0x20FFFFFF, Ui.TEXT, this::folder);
+            button(g, "+ Action", x + 13, by, 93, 31, Ui.sheet(0x20FFFFFF), Ui.TEXT, () -> { add(new Node("Action", "/")); typing = 2; });
+            button(g, "+ Folder", x + 113, by, 93, 31, Ui.sheet(0x20FFFFFF), Ui.TEXT, this::folder);
         } else {
-            button(g, "+ Action", x + 13, by, 193, 31, 0x20FFFFFF, Ui.TEXT, () -> { add(new Node("Action", "/")); typing = 2; });
+            button(g, "+ Action", x + 13, by, 193, 31, Ui.sheet(0x20FFFFFF), Ui.TEXT, () -> { add(new Node("Action", "/")); typing = 2; });
         }
         Ui.text(g, path.size() > 1 ? "Select an action to edit" : "Click > to open a folder", x + 13, y + H - 80, Ui.SUB, 0.85f, false);
 
@@ -111,8 +111,8 @@ public class WheelEditScreen extends Screen {
 
         Ui.hline(g, x + 15, y + H - 50, W - 30, Ui.LINE);
         Ui.text(g, "Saved in config/vantage/wheel.json", x + 15, y + H - 30, Ui.SUB, 0.85f, false);
-        button(g, "Cancel", x + W - 268, y + H - 39, 94, 30, 0x20FFFFFF, Ui.TEXT, this::onClose);
-        button(g, "Apply changes", x + W - 164, y + H - 39, 149, 30, 0x50584EC8, Ui.TEXT, () -> { wheel.setRoot(root); onClose(); });
+        button(g, "Cancel", x + W - 268, y + H - 39, 94, 30, Ui.sheet(0x20FFFFFF), Ui.TEXT, this::onClose);
+        button(g, "Apply changes", x + W - 164, y + H - 39, 149, 30, Ui.sheet(0x50584EC8), Ui.TEXT, () -> { wheel.setRoot(root); onClose(); });
         Ui.end(g);
     }
 
@@ -125,7 +125,7 @@ public class WheelEditScreen extends Screen {
         y += 15;
         for (int i = 1; i <= 3; i++) {
             int n = i;
-            button(g, "Home " + n, x + (i - 1) * (w + gap), y, w, 33, 0x20FFFFFF, Ui.SUB, () -> add(new Node("Home " + n, "/home " + n)));
+            button(g, "Home " + n, x + (i - 1) * (w + gap), y, w, 33, Ui.sheet(0x20FFFFFF), Ui.SUB, () -> add(new Node("Home " + n, "/home " + n)));
         }
         y += 68;
         Ui.text(g, "Buy", x, y - 7, Ui.SUB, 0.95f, false);
@@ -133,7 +133,7 @@ public class WheelEditScreen extends Screen {
         String[][] buy = {{"Totems", "/ah totem of undying"}, {"Pearls", "/ah ender pearl"}, {"Rockets", "/ah firework rocket"}};
         for (int i = 0; i < 3; i++) {
             String[] b = buy[i];
-            button(g, b[0], x + i * (w + gap), y, w, 33, 0x20FFFFFF, Ui.SUB, () -> add(new Node(b[0], b[1])));
+            button(g, b[0], x + i * (w + gap), y, w, 33, Ui.sheet(0x20FFFFFF), Ui.SUB, () -> add(new Node(b[0], b[1])));
         }
         y += 68;
         Ui.text(g, "More shortcuts", x, y - 7, Ui.SUB, 0.95f, false);
@@ -141,12 +141,12 @@ public class WheelEditScreen extends Screen {
         String[][] more = {{"Sell inventory", "/sell"}, {"Auction", "/ah"}, {"RTP", "/rtp"}};
         for (int i = 0; i < 3; i++) {
             String[] b = more[i];
-            button(g, b[0], x + i * (w + gap), y, w, 33, 0x20FFFFFF, Ui.SUB, () -> add(new Node(b[0], b[1])));
+            button(g, b[0], x + i * (w + gap), y, w, 33, Ui.sheet(0x20FFFFFF), Ui.SUB, () -> add(new Node(b[0], b[1])));
         }
         y += 69;
         float hw = (w * 3 + gap * 2 - gap) / 2;
-        button(g, "Custom command", x, y, hw, 33, 0x20FFFFFF, Ui.SUB, () -> { add(new Node("Command", "/")); typing = 2; });
-        button(g, "Toggle module", x + hw + gap, y, hw, 33, 0x20FFFFFF, Ui.SUB, () -> { add(new Node("Module", "toggle:Base Finder")); typing = 2; });
+        button(g, "Custom command", x, y, hw, 33, Ui.sheet(0x20FFFFFF), Ui.SUB, () -> { add(new Node("Command", "/")); typing = 2; });
+        button(g, "Toggle module", x + hw + gap, y, hw, 33, Ui.sheet(0x20FFFFFF), Ui.SUB, () -> { add(new Node("Module", "toggle:Base Finder")); typing = 2; });
         Ui.text(g, "Select an existing action on the left to edit it.", x, y + 52, Ui.SUB, 0.95f, false);
     }
 
@@ -169,10 +169,10 @@ public class WheelEditScreen extends Screen {
         }
         float by = y + 170;
         List<Node> kids = here().kids;
-        button(g, "Move up", x, by, 100, 31, 0x20FFFFFF, Ui.TEXT, () -> move(kids, n, -1));
-        button(g, "Move down", x + 107, by, 100, 31, 0x20FFFFFF, Ui.TEXT, () -> move(kids, n, 1));
+        button(g, "Move up", x, by, 100, 31, Ui.sheet(0x20FFFFFF), Ui.TEXT, () -> move(kids, n, -1));
+        button(g, "Move down", x + 107, by, 100, 31, Ui.sheet(0x20FFFFFF), Ui.TEXT, () -> move(kids, n, 1));
         button(g, "Delete", x + 214, by, 100, 31, 0x20FF6060, Ui.TEXT, () -> { kids.remove(n); selected = null; typing = 0; });
-        button(g, "Done", x + w - 100, by, 100, 31, 0x20FFFFFF, Ui.TEXT, () -> { selected = null; typing = 0; });
+        button(g, "Done", x + w - 100, by, 100, 31, Ui.sheet(0x20FFFFFF), Ui.TEXT, () -> { selected = null; typing = 0; });
     }
 
     private static void move(List<Node> kids, Node n, int dir) {

@@ -105,7 +105,7 @@ public class DonutRegions extends Module {
                     Ui.rr(g, cx + 0.8f, cy + 0.8f, CELL - 1.6f, CELL - 1.6f, 1.6f, 0, 0xFFFFFFFF);
                 } else Ui.rect(g, cx + 0.4f, cy + 0.4f, CELL - 0.8f, CELL - 0.8f, Ui.fade(COLORS[REGION[r][c]], dim)); // one fill per cell: 81 cells a frame
                 if (here) continue;
-                Ui.center(g, String.valueOf(NUM[r][c]), cx + CELL / 2, cy + 3.6f, Ui.fade(0xFFFFFFFF, mapped ? 0.95f : 0.5f), 0.68f, false);
+                Ui.worldText(g, String.valueOf(NUM[r][c]), cx + (CELL - Ui.width(String.valueOf(NUM[r][c]), 0.68f, false)) / 2, cy + 3.6f, Ui.fade(0xFFFFFFFF, mapped ? 0.95f : 0.5f), 0.68f, false);
             }
         }
         float ly = gyy + 9 * PITCH + 3;

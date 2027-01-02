@@ -18,6 +18,9 @@ public final class Modules {
     /** Whether the file was there when the game started (the switch on the settings page compares the wanted state with this one). */
     private static final boolean BETA_FILE = betaFileExists();
 
+    /** What the switch says right now: looks follow it at once, only modules wait for the next start. */
+    private static boolean betaNow = BETA;
+
     private static boolean betaFlag() {
         return Boolean.getBoolean("vantage.beta") || betaFileExists();
     }
@@ -44,15 +47,21 @@ public final class Modules {
             } else {
                 java.nio.file.Files.deleteIfExists(f);
             }
+            betaNow = on || Boolean.getBoolean("vantage.beta");
             return null;
         } catch (Exception e) {
             return "could not " + (on ? "create" : "delete") + " config/vantage/beta (" + e.getClass().getSimpleName() + ")";
         }
     }
 
-    /** True when the file now differs from how this game start saw it: the change needs a restart. */
+    /** True when beta looks (the paper look) may be used. Unlike {@link #betaUnlocked} it follows the switch without a restart. */
+    public static boolean betaLook() {
+        return betaOverride != null ? betaOverride : betaNow;
+    }
+
+    /** True when the file now differs from how this game start saw it and this build has beta modules: the change needs a restart. */
     public static boolean betaNeedsRestart() {
-        return betaFileExists() != BETA_FILE;
+        return anyBeta() && betaFileExists() != BETA_FILE;
     }
 
     /** True when betas are unlocked: file config/vantage/beta exists, or -Dvantage.beta=true. Read once at startup; the "Beta features" switch on the settings page writes the file for the next start. */
@@ -60,7 +69,7 @@ public final class Modules {
         return betaOverride != null ? betaOverride : BETA;
     }
 
-    /** True when this build has a module marked as beta: without one the "Beta features" switch has nothing to unlock and is not shown. */
+    /** True when this build has a module marked as beta: without one a change of the switch needs no restart. */
     public static boolean anyBeta() {
         for (Module m : ALL) if (m.isBeta()) return true;
         return false;

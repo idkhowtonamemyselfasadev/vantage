@@ -1,5 +1,13 @@
 What's new in Vantage
 
+VERSION 1.2.0
+For Minecraft 1.21.11 on Fabric. Needs Fabric API. Put the jar in your mods folder.
+
+Beta: the paper look
+- White paper, ink and small 3D paper models for the menu, the screens and the HUD.
+- To try it: Settings, then Beta features. A sheet of paper unfolds over the menu, no restart needed.
+- Every theme colour works with it. Switch Paper look off to go back, or leave Beta features off and nothing changes.
+
 VERSION 1.1.0
 For Minecraft 1.21.11 on Fabric. Needs Fabric API. Put the jar in your mods folder.
 

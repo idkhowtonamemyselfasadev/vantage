@@ -105,7 +105,7 @@ public class BlockPickerScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x58050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x58050817));
     }
 
     @Override
@@ -121,7 +121,7 @@ public class BlockPickerScreen extends Screen {
         Ui.serif(g, setting.name, (sx + 2) / k, 4 / k, Ui.TEXT, 1.5f, false);
         Ui.right(g, setting.get().size() + " picked  ·  " + (onlyPicked ? "Tab shows all" : "Tab shows picked"), (sx + sw) / k, 8 / k, Ui.FAINT, 0.82f, false);
         boolean typing = !search.isEmpty();
-        Ui.rr(g, sx / k, 22 / k, sw / k, 14 / k, 7 / k, 0x40101522, typing ? accent : 0xFF262A52);
+        Ui.rr(g, sx / k, 22 / k, sw / k, 14 / k, 7 / k, Ui.sheet(0x40101522), typing ? accent : Ui.sheet(0xFF262A52));
         Ui.text(g, typing ? search + "_" : "Type to search blocks", (sx + 7) / k, 25.5f / k, typing ? Ui.TEXT : Ui.FAINT, 0.84f, false);
         if (!setting.presets.isEmpty()) {
             int i = 0;
@@ -130,7 +130,7 @@ public class BlockPickerScreen extends Screen {
                 boolean hv = mx >= c[0] && mx < c[0] + c[1] && my >= CHIP_Y && my < CHIP_Y + CHIP_H;
                 boolean full = true;
                 for (Entry e : all) if (setting.presets.get(n).test(e.id) && !setting.get().contains(e.id)) { full = false; break; }
-                Ui.rr(g, c[0] / k, CHIP_Y / k, c[1] / k, CHIP_H / k, 7 / k, full ? (accent & 0xFFFFFF) | 0x50000000 : hv ? 0x40808CFF : 0x40101522, full ? accent : 0xFF262A52);
+                Ui.rr(g, c[0] / k, CHIP_Y / k, c[1] / k, CHIP_H / k, 7 / k, full ? (accent & 0xFFFFFF) | 0x50000000 : hv ? Ui.sheet(0x40808CFF) : Ui.sheet(0x40101522), full ? accent : Ui.sheet(0xFF262A52));
                 Ui.center(g, n, (c[0] + c[1] / 2f) / k, (CHIP_Y + 3f) / k, Ui.TEXT, 0.84f, false);
             }
         }
@@ -147,7 +147,7 @@ public class BlockPickerScreen extends Screen {
             boolean hov = mx >= cx && mx < cx + CELL && my >= cy && my < cy + CELL;
             if (picked) g.fill(cx, cy, cx + CELL - 1, cy + CELL - 1, (accent & 0xFFFFFF) | 0x50000000);
             if (hov) {
-                g.fill(cx, cy, cx + CELL - 1, cy + CELL - 1, Theme.BG_HOVER);
+                g.fill(cx, cy, cx + CELL - 1, cy + CELL - 1, Ui.sheet(Theme.BG_HOVER));
                 hover = e.name + "  (" + e.id + ")" + (picked ? "  picked" + (setting.colors != null ? (setting.colors.off(e.id) ? ", OFF" : "") : "") : "");
             }
             if (picked) g.renderOutline(cx, cy, CELL - 1, CELL - 1, accent);

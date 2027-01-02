@@ -9,6 +9,7 @@ import java.util.UUID;
 import dev.vantage.core.Friends;
 import dev.vantage.core.Modules;
 import dev.vantage.core.Presence;
+import dev.vantage.core.Theme;
 import dev.vantage.core.Toasts;
 import dev.vantage.core.Ui;
 import dev.vantage.module.client.ClickGuiModule;
@@ -178,7 +179,7 @@ public class FriendsScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x58050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x58050817));
     }
 
     @Override
@@ -189,19 +190,20 @@ public class FriendsScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0();
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "Friends", x + PAD, y + 22, Ui.TEXT, 2f, false);
-        Ui.text(g, "never flagged, a star in tab and on name tags, their own Entity ESP colour", x + PAD, y + 52, Ui.FAINT, 0.84f, false);
+        float tx = x + PAD + Ui.lead(g, "friends", x + PAD, y + 41, 40);
+        Ui.serif(g, "Friends", tx, y + 22, Ui.TEXT, 2f, false);
+        Ui.text(g, "never flagged, a star in tab and on name tags, their own Entity ESP colour", tx, y + 52, Ui.FAINT, 0.84f, false);
         Ui.right(g, Friends.list().size() + " friends", x + W - PAD, y + 28, Ui.FAINT, 0.84f, false);
 
         boolean typing = !name.isEmpty();
-        Ui.rr(g, x + PAD, y + 68, W - 2 * PAD, 28, 14, 0x40101522, typing ? Ui.ACCENT : 0xFF262A52);
+        Ui.rr(g, x + PAD, y + 68, W - 2 * PAD, 28, 14, Ui.sheet(0x40101522), typing ? Ui.ACCENT : Ui.sheet(0xFF262A52));
         boolean caret = typing && System.currentTimeMillis() / 500 % 2 == 0;
         Ui.text(g, typing ? name + (caret ? "_" : "") : "Type a name, Enter adds or removes it", x + PAD + 14, y + 77, typing ? Ui.TEXT : Ui.FAINT, 0.94f, false);
 
         // the top card: whoever stands next to you, one big click
         var near = Presence.enabled() ? nearest() : null;
         float cy = y + TOP - 4;
-        Ui.rr(g, x + PAD, cy, W - 2 * PAD, CARD - 8, 10, 0x40101522, near != null ? Ui.ACCENT : Ui.CARD_LINE);
+        Ui.rr(g, x + PAD, cy, W - 2 * PAD, CARD - 8, 10, Ui.sheet(0x40101522), near != null ? Ui.ACCENT : Ui.CARD_LINE);
         Ui.text(g, "NEAREST ON VANTAGE", x + PAD + 16, cy + 8, Ui.FAINT, 0.72f, true);
         if (near != null) {
             Ui.text(g, near.name(), x + PAD + 16, cy + 21, Ui.TEXT, 1.15f, true);
@@ -226,13 +228,13 @@ public class FriendsScreen extends Screen {
                 for (int b = e.btns.size() - 1; b >= 0; b--) bx = button(g, e.btns.get(b), bx, ry + 1, 20, fx, fy) - 6;
                 if (e.right != null && !e.right.isEmpty()) Ui.right(g, e.right, bx - 4, ry + 8, e.rightCol, 0.78f, false);
             } else if (e.kind == HINT) {
-                Ui.rr(g, rx, ry, rw, ROW, 7, 0x40101522, Ui.CARD_LINE);
+                Ui.rr(g, rx, ry, rw, ROW, 7, Ui.sheet(0x40101522), Ui.CARD_LINE);
                 Ui.text(g, e.text, rx + 14, ry + 10, Ui.FAINT, 0.9f, false);
                 float bx = x + W - PAD - 8;
                 for (int b = e.btns.size() - 1; b >= 0; b--) bx = button(g, e.btns.get(b), bx, ry + 5, 20, fx, fy) - 6;
             } else {
                 boolean hov = fx >= rx && fx < rx + rw && fy >= ry && fy < ry + ROW;
-                Ui.rr(g, rx, ry, rw, ROW, 7, hov ? 0xF0191838 : Ui.CARD, e.friend ? 0xFF3B3786 : Ui.CARD_LINE);
+                Ui.rr(g, rx, ry, rw, ROW, 7, hov ? Ui.sheet(0xF0191838) : Ui.CARD, e.friend ? Ui.sheet(0xFF3B3786) : Ui.CARD_LINE);
                 if (e.friend) Ui.rr(g, rx + 1.5f, ry + 8, 3, ROW - 16, 1.5f, Ui.GREEN, 0);
                 float nx = rx + 16;
                 if (e.vantage) { Presence.badge(g, nx, ry + 9, 11); nx += 16; }
@@ -252,7 +254,7 @@ public class FriendsScreen extends Screen {
             String label = wipeArm ? "Click again: delete" : "Delete my data on the service";
             float bw = Ui.width(label, 0.78f, false) + 16;
             boolean hov = fx >= wx && fx < wx + bw && fy >= y + H - 26 && fy < y + H - 8;
-            Ui.rr(g, wx, y + H - 26, bw, 18, 9, hov ? 0xF0191838 : 0, wipeArm ? Ui.RED : Ui.CARD_LINE);
+            Ui.rr(g, wx, y + H - 26, bw, 18, 9, hov ? Ui.sheet(0xF0191838) : 0, wipeArm ? Ui.RED : Ui.CARD_LINE);
             Ui.text(g, label, wx + 8, y + H - 21, wipeArm ? Ui.RED : Ui.FAINT, 0.78f, false);
             hits.add(new Hit(wx, y + H - 26, bw, 18, "wipe", () -> {
                 if (!wipeArm) { wipeArm = true; return; }
@@ -268,7 +270,7 @@ public class FriendsScreen extends Screen {
         float bw = Ui.width(label, 1f, true) + 36, bx = right - bw;
         boolean hov = fx >= bx && fx < bx + bw && fy >= y && fy < y + h;
         Ui.rr(g, bx, y, bw, h, h / 2, hov ? Ui.ACCENT : Ui.fade(Ui.ACCENT, 0.85f), 0);
-        Ui.text(g, label, bx + 18, y + 9, 0xFF0B0A20, 1f, true);
+        Ui.text(g, label, bx + 18, y + 9, Ui.sheet(0xFF0B0A20), 1f, true);
         hits.add(new Hit(bx, y, bw, h, tag, act));
     }
 
@@ -277,8 +279,8 @@ public class FriendsScreen extends Screen {
         float bw = Ui.width(b.label, 0.82f, false) + 20, bx = right - bw;
         boolean hov = fx >= bx && fx < bx + bw && fy >= y && fy < y + h;
         if (b.primary) {
-            Ui.rr(g, bx, y, bw, h, h / 2, hov ? b.col : Ui.fade(b.col, 0.85f), 0);
-            Ui.text(g, b.label, bx + 10, y + 5, 0xFF0B0A20, 0.82f, true);
+            Ui.rr(g, bx, y, bw, h, h / 2, hov ? Theme.ink(b.col) : Ui.fade(Theme.ink(b.col), 0.85f), 0);
+            Ui.text(g, b.label, bx + 10, y + 5, Ui.sheet(0xFF0B0A20), 0.82f, true);
         } else {
             Ui.rr(g, bx, y, bw, h, h / 2, hov ? Ui.fade(b.col, 0.28f) : Ui.fade(b.col, 0.12f), Ui.fade(b.col, hov ? 0.9f : 0.5f));
             Ui.text(g, b.label, bx + 10, y + 5, b.col, 0.82f, false);

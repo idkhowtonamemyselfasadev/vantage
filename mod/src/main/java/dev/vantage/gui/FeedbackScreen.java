@@ -104,7 +104,7 @@ public class FeedbackScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         if (parent != null) parent.render(g, -1, -1, delta);
-        g.fill(0, 0, width, height, 0x90050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x90050817));
     }
 
     private static List<String> wrap(String s, float w) {
@@ -137,7 +137,7 @@ public class FeedbackScreen extends Screen {
         float s = Ui.scale(), fx = mx / s, fy = my / s;
         float x = (Ui.W() - W) / 2, y = (Ui.H() - H) / 2;
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.chevron(g, x + 22, y + 22, 14, 3, Ui.ACCENT);
+        Ui.mark(g, x + 22, y + 22);
         Ui.serif(g, "Send feedback", x + 46, y + 14, Ui.TEXT, 1.6f, false);
         Ui.text(g, "Tell the developer what is wrong or what you would like.", x + 22, y + 48, Ui.SUB, 0.88f, false);
         float bx = x + 22, by = y + 68, bw = W - 44;
@@ -174,7 +174,7 @@ public class FeedbackScreen extends Screen {
         int bg = primary ? Colors.mix(Ui.ACCENT, 0xFFFFFFFF, hot ? 0.15f : 0) : Colors.mix(Ui.SELECT, 0xFFFFFFFF, hot ? 0.1f : 0);
         if (off) bg = Colors.mix(Ui.SELECT, 0xFFFFFFFF, 0);
         Ui.rr(g, x, btnY, BTN_W, BTN_H, 8, bg, primary ? 0 : Ui.WIN_LINE);
-        Ui.center(g, label, x + BTN_W / 2, btnY + (BTN_H - 9) / 2, off ? Ui.FAINT : Ui.TEXT, 1f, true);
+        Ui.center(g, label, x + BTN_W / 2, btnY + (BTN_H - 9) / 2, off ? Ui.FAINT : primary ? Ui.ON_ACCENT : Ui.TEXT, 1f, true);
     }
 
     private boolean in(float fx, float fy, float x) {

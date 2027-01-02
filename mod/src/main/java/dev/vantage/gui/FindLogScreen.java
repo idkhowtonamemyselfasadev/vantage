@@ -32,7 +32,7 @@ public class FindLogScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x58050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x58050817));
     }
 
     @Override
@@ -43,8 +43,9 @@ public class FindLogScreen extends Screen {
         Ui.begin(g);
         float x = x0(), y = y0();
         Ui.rr(g, x, y, W, H, 14, Ui.WIN, Ui.WIN_LINE);
-        Ui.serif(g, "Find Log", x + PAD, y + 22, Ui.TEXT, 2f, false);
-        Ui.text(g, "this session only: nothing is saved or sent. Click a row to copy its coordinates", x + PAD, y + 52, Ui.FAINT, 0.84f, false);
+        float lx = x + PAD + Ui.lead(g, "finder", x + PAD, y + 41, 40);
+        Ui.serif(g, "Find Log", lx, y + 22, Ui.TEXT, 2f, false);
+        Ui.text(g, "this session only: nothing is saved or sent. Click a row to copy its coordinates", lx, y + 52, Ui.FAINT, 0.84f, false);
         List<FindLog.Entry> all = FindLog.list();
         Ui.right(g, all.size() + (all.size() == 1 ? " find" : " finds"), x + W - PAD, y + 28, Ui.FAINT, 0.84f, false);
         float ry = y + TOP, bottom = y + H - 34;
@@ -58,7 +59,7 @@ public class FindLogScreen extends Screen {
             FindLog.Entry e = all.get(all.size() - 1 - i);
             float rx = x + PAD, rw = W - 2 * PAD;
             boolean hov = fx >= rx && fx < rx + rw && fy >= ry && fy < ry + ROW;
-            Ui.rr(g, rx, ry, rw, ROW, 7, hov ? 0xF0191838 : Ui.CARD, Ui.CARD_LINE);
+            Ui.rr(g, rx, ry, rw, ROW, 7, hov ? Ui.sheet(0xF0191838) : Ui.CARD, Ui.CARD_LINE);
             Ui.text(g, e.kind(), rx + 14, ry + 10, Ui.TEXT, 1f, true);
             float cx = rx + 110;
             int d = e.distance();

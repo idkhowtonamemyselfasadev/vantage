@@ -17,6 +17,7 @@ import dev.vantage.core.Favourites;
 import dev.vantage.core.Keys;
 import dev.vantage.core.Module;
 import dev.vantage.core.Modules;
+import dev.vantage.core.PaperShift;
 import dev.vantage.core.Profiles;
 import dev.vantage.core.Ui;
 import dev.vantage.core.Vantage;
@@ -313,9 +314,9 @@ public class ClickGui extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        if (minecraft.level == null) { renderPanorama(g, delta); g.fill(0, 0, width, height, 0x66050817); }
+        if (minecraft.level == null) { renderPanorama(g, delta); g.fill(0, 0, width, height, Ui.sheet(0x66050817)); }
         ClickGuiModule m = gui();
-        if (m != null && m.blur.on()) g.fill(0, 0, width, height, Ui.fade(0x90050817, open()));
+        if (m != null && m.blur.on()) g.fill(0, 0, width, height, Ui.fade(Ui.sheet(0x90050817), open()));
     }
 
     private boolean hot(float x, float y, float w, float h) {
@@ -406,6 +407,7 @@ public class ClickGui extends Screen {
             Ui.end(g);
             Ui.zoom = 1f;
         }
+        PaperShift.render(g);
     }
 
     /** Thin thumb at the right edge; grows under the mouse and can be dragged. */
@@ -498,8 +500,11 @@ public class ClickGui extends Screen {
 
     private void sidebar(GuiGraphics g, float x, float y) {
         // the mark: two accent chevrons pointing up, then the name
-        Ui.chevron(g, x + 20, y + 20, 14, 3, Ui.ACCENT);
-        Ui.chevron(g, x + 20, y + 26, 14, 3, Ui.fade(Ui.ACCENT, 0.45f));
+        if (Ui.paper()) Ui.model(g, "mark", x + 27, y + 27, 27, Ui.sway(), 0.35f);
+        else {
+            Ui.chevron(g, x + 20, y + 20, 14, 3, Ui.ACCENT);
+            Ui.chevron(g, x + 20, y + 26, 14, 3, Ui.fade(Ui.ACCENT, 0.45f));
+        }
         Ui.serif(g, Vantage.NAME, x + 44, y + 13, Ui.TEXT, 1.75f, false);
         Ui.text(g, RELEASE, x + 45, y + 38, Ui.FAINT, 0.66f, false);
 
@@ -536,10 +541,10 @@ public class ClickGui extends Screen {
     private void power(GuiGraphics g, float x, float y, float w) {
         boolean on = !Modules.paused();
         float st = anim(onOff, "power", on ? 1 : 0, 14), hv = anim(hover, "power", hot(x, y, w, POWER_H) ? 1 : 0, 18);
-        Ui.rr(g, x, y, w, POWER_H, 8, Colors.mix(Colors.mix(0x30101522, 0x28FFFFFF, hv), Colors.mix(0x3A2A2860, 0x4A3A3880, hv), st), Colors.mix(0xFF3A2E3A, Ui.tone(0xFF3B3786), st));
+        Ui.rr(g, x, y, w, POWER_H, 8, Colors.mix(Colors.mix(Ui.sheet(0x30101522), Ui.sheet(0x28FFFFFF), hv), Colors.mix(Ui.sheet(0x3A2A2860), Ui.sheet(0x4A3A3880), hv), st), Colors.mix(Ui.sheet(0xFF3A2E3A), Ui.tone(0xFF3B3786), st));
         int c = Colors.mix(Ui.YELLOW, Ui.TEXT, st);
         Ui.rr(g, x + 13, y + 9, 12, 12, 6, 0, c);
-        Ui.rect(g, x + 18.3f, y + 7, 1.5f, 6, Colors.mix(0xFF2A2A3A, Ui.tone(0xFF1D1C42), st));
+        Ui.rect(g, x + 18.3f, y + 7, 1.5f, 6, Colors.mix(Ui.sheet(0xFF2A2A3A), Ui.tone(0xFF1D1C42), st));
         Ui.rect(g, x + 18.3f, y + 7.5f, 1.5f, 5.5f, c);
         Ui.text(g, on ? "Client on" : "Client off", x + 33, y + (POWER_H - 9) / 2, c, 1.02f, true);
         Ui.toggle(g, x + w - 38, y + (POWER_H - 15) / 2, st);
@@ -550,9 +555,10 @@ public class ClickGui extends Screen {
     private void navItem(GuiGraphics g, String name, long count, Object key, String icon, boolean sel, float x, float y, float w, float h, Runnable run) {
         float hv = anim(hover, key, hot(x, y, w, h) && !sel ? 1 : 0, 18);
         float st = anim(onOff, key, sel ? 1 : 0, 18);
-        if (hv > 0) Ui.rr(g, x, y, w, h, 7, Ui.fade(0x12FFFFFF, hv), 0);
+        if (hv > 0) Ui.rr(g, x, y, w, h, 7, Ui.fade(Ui.sheet(0x12FFFFFF), hv), 0);
         int c = Colors.mix(Ui.SUB, Ui.TEXT, Math.max(st, hv));
-        Icons.draw(g, icon, x + 12 + 2 * hv, y + (h - 13) / 2, 13, c);
+        if (Ui.paper()) Ui.model(g, key.equals("hudlayout") ? "hudlayout" : icon, x + 18.5f + 2 * hv, y + h / 2, 17, -0.5f + 0.9f * hv, 0.42f); // it turns towards the mouse
+        else Icons.draw(g, icon, x + 12 + 2 * hv, y + (h - 13) / 2, 13, c);
         Ui.text(g, name, x + 33 + 2 * hv, y + (h - 9) / 2, c, 1.02f, false);
         if (count > 0) Ui.right(g, String.valueOf(count), x + w - 11, y + (h - 9) / 2 + 0.5f, Colors.mix(Ui.FAINT, Ui.TITLE, st), 0.82f, false);
         spots.put(key, new float[] {x + w / 2, y + h / 2});
@@ -572,16 +578,19 @@ public class ClickGui extends Screen {
             String crumb = view == View.KEYBINDS ? "Keybinds" : general ? "Back" : page.category.title;
             float bw = Ui.width(crumb, 0.86f, false) + 30;
             float hv = anim(hover, "back", hot(x, y + 14, bw, 20) ? 1 : 0, 18);
-            Ui.rr(g, x, y + 14, bw, 20, 10, Colors.mix(0x30101522, 0x28FFFFFF, hv), Ui.tone(0xFF262A52));
+            Ui.rr(g, x, y + 14, bw, 20, 10, Colors.mix(Ui.sheet(0x30101522), Ui.sheet(0x28FFFFFF), hv), Ui.tone(0xFF262A52));
             int bc = Colors.mix(Ui.SUB, Ui.TEXT, hv);
             Ui.chevron(g, x + 10 - 2 * hv, y + 20, 8, 2, bc);
             Ui.text(g, crumb, x + 20, y + 20, bc, 0.86f, false);
             hit(x, y + 14, bw, 20, b -> back());
+            float ox = x;
+            x += Ui.lead(g, general ? "settings" : page.category.name().toLowerCase(Locale.ROOT), x, y + 62, 36);
             float nameW = Ui.serif(g, general ? "Settings" : page.name, x, y + 38, Ui.TEXT, 2f, false);
             betaTag(g, page, x + nameW + 10, y + 46);
-            Ui.text(g, Ui.fit(general ? "The menu key, the look, updates and sharing" : page.description, w - 60, 0.84f), x, y + 68, Ui.FAINT, 0.84f, false);
+            Ui.text(g, Ui.fit(general ? "The menu key, the look, updates and sharing" : page.description, w - 60 - (x - ox), 0.84f), x, y + 68, Ui.FAINT, 0.84f, false);
             if (!(page instanceof ClickGuiModule)) {
                 Module m = page;
+                x = ox;
                 Ui.toggle(g, x + w - 30, y + 46, anim(onOff, m, m.on() ? 1 : 0, 16));
                 spots.put("master", new float[] {x + w - 15, y + 53});
                 hit(x + w - 34, y + 42, 38, 23, b -> m.toggle());
@@ -590,6 +599,8 @@ public class ClickGui extends Screen {
         }
         if (view == View.CONFIGS) { configsHeader(g, x, y, w); return; }
         List<Module> mods = shown();
+        float ox = x;
+        x += Ui.lead(g, !search.isEmpty() ? "finder" : view == View.ACTIVE ? "active" : view == View.KEYBINDS ? "keybinds" : category.name().toLowerCase(Locale.ROOT), x, y + 40, 46);
         if (!search.isEmpty()) headline(g, "Search", "results", x, y + 20);
         else if (view == View.ACTIVE) headline(g, "Active", "modules", x, y + 20);
         else if (view == View.KEYBINDS) headline(g, "Keybinds", "", x, y + 20);
@@ -597,11 +608,12 @@ public class ClickGui extends Screen {
         long on = mods.stream().filter(Module::on).count();
         String count = !search.isEmpty() ? mods.size() + " found" : view == View.KEYBINDS ? mods.size() + " keys" : mods.size() + " modules  ·  " + on + " enabled";
         Ui.text(g, count, x + 1, y + 52, Ui.FAINT, 0.84f, false);
+        x = ox;
 
         // search pill
         float sw = 220, sx = x + w - sw;
         float focus = anim(misc, "search", search.isEmpty() ? 0 : 1, 16);
-        Ui.rr(g, sx, y + 23, sw, 28, 14, 0x40101522, Colors.mix(Ui.tone(0xFF262A52), Ui.ACCENT, focus));
+        Ui.rr(g, sx, y + 23, sw, 28, 14, Ui.sheet(0x40101522), Colors.mix(Ui.tone(0xFF262A52), Ui.ACCENT, focus));
         int glass = Colors.mix(Ui.FAINT, Ui.TEXT, focus);
         Icons.draw(g, "finder", sx + 11, y + 30.5f, 13, glass);
         boolean caret = !search.isEmpty() && System.currentTimeMillis() / 500 % 2 == 0;
@@ -626,7 +638,7 @@ public class ClickGui extends Screen {
         float st = anim(onOff, "chip" + key, sel ? 1 : 0, 18), hv = anim(hover, "chip" + key, hot(x, y, 10, 20) ? 1 : 0, 18);
         float w = Ui.width(label, 0.84f, false) + 20;
         hv = anim(hover, "chip" + key, hot(x, y, w, 20) ? 1 : 0, 18);
-        Ui.rr(g, x, y, w, 20, 10, Colors.mix(Colors.mix(0x30101522, 0x28FFFFFF, hv), Ui.SELECT, st), Colors.mix(Ui.tone(0xFF262A52), Ui.tone(0xFF3B3786), st));
+        Ui.rr(g, x, y, w, 20, 10, Colors.mix(Colors.mix(Ui.sheet(0x30101522), Ui.sheet(0x28FFFFFF), hv), Ui.SELECT, st), Colors.mix(Ui.tone(0xFF262A52), Ui.tone(0xFF3B3786), st));
         Ui.text(g, label, x + 10, y + 6, Colors.mix(Ui.SUB, Ui.TEXT, Math.max(st, hv)), 0.84f, false);
         hit(x, y, w, 20, b -> { chip = sel ? "" : key; go(0); });
         return x + w + 6;
@@ -637,7 +649,7 @@ public class ClickGui extends Screen {
         boolean sel = grid == isGrid;
         String key = isGrid ? "viewGrid" : "viewList";
         float st = anim(onOff, key, sel ? 1 : 0, 18), hv = anim(hover, key, hot(x, y, 20, 20) ? 1 : 0, 18);
-        Ui.rr(g, x, y, 20, 20, 6, Colors.mix(Ui.fade(0x28FFFFFF, hv), Ui.SELECT, st), 0);
+        Ui.rr(g, x, y, 20, 20, 6, Colors.mix(Ui.fade(Ui.sheet(0x28FFFFFF), hv), Ui.SELECT, st), 0);
         int c = Colors.mix(Ui.FAINT, Ui.TEXT, Math.max(st, hv));
         if (isGrid) {
             for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) Ui.rr(g, x + 5 + i * 5.5f, y + 5 + j * 5.5f, 4.5f, 4.5f, 1.2f, c, 0);
@@ -786,7 +798,7 @@ public class ClickGui extends Screen {
     private float keyChip(GuiGraphics g, int bind, float x, float y) {
         String k = Keys.name(bind);
         float kw = Ui.width(k, 0.72f, false) + 8;
-        Ui.rr(g, x, y, kw, 12, 3, 0x1CFFFFFF, 0x30FFFFFF);
+        Ui.rr(g, x, y, kw, 12, 3, Ui.sheet(0x1CFFFFFF), Ui.sheet(0x30FFFFFF));
         Ui.text(g, k, x + 4, y + 3, Ui.SUB, 0.72f, false);
         return kw;
     }
@@ -817,7 +829,7 @@ public class ClickGui extends Screen {
         if (on > 0) Ui.rr(g, px + 1.5f, py + 12, 3, CARD - 24, 1.5f, Ui.fade(Ui.ACCENT, on), 0);
         float arrowX = px + w - (always ? 24 : 60);
         float tx = px + 18;
-        Ui.text(g, m.name, tx, py + 12, Colors.mix(0xFFD6DAEC, Ui.TEXT, Math.max(on, hv)), 1.12f, true);
+        Ui.text(g, m.name, tx, py + 12, Colors.mix(Ui.sheet(0xFFD6DAEC), Ui.TEXT, Math.max(on, hv)), 1.12f, true);
         tx += Ui.width(m.name, 1.12f, true) + 8;
         tx += betaTag(g, m, tx, py + 12);
         if (m.bind != -1) tx += keyChip(g, m.bind, tx, py + 12) + 6;
@@ -860,7 +872,7 @@ public class ClickGui extends Screen {
     private void star(GuiGraphics g, Module m, float cx, float cy, float hv) {
         boolean fav = Favourites.is(m);
         float over = anim(misc, "star:" + m.name, hot(cx - 9, cy - 12, 18, 24) ? 1 : 0, 18);
-        int col = fav ? Colors.mix(Ui.YELLOW, 0xFFFFE9A0, over) : Ui.fade(Colors.mix(Ui.SUB, Ui.YELLOW, over), 0.7f + 0.3f * Math.max(hv, over));
+        int col = fav ? Colors.mix(Ui.YELLOW, Ui.sheet(0xFFFFE9A0), over) : Ui.fade(Colors.mix(Ui.SUB, Ui.YELLOW, over), 0.7f + 0.3f * Math.max(hv, over));
         Ui.center(g, fav ? "\u2605" : "\u2606", cx, cy - 7, col, 1.65f, false);
         spots.put("star:" + m.name, new float[] {cx, cy});
     }
@@ -884,7 +896,7 @@ public class ClickGui extends Screen {
         Ui.alpha = a * t;
         Ui.rr(g, px, py, w, h, 7, Colors.mix(Colors.mix(Ui.CARD, Ui.tone(0xF0191838), hv), Ui.tone(0xF01B1A42), on), Colors.mix(Ui.CARD_LINE, Ui.tone(0xFF3B3786), on));
         if (on > 0) Ui.rr(g, px + 1.5f, py + 9, 3, h - 18, 1.5f, Ui.fade(Ui.ACCENT, on), 0);
-        Ui.text(g, m.name, px + 13, py + 12, Colors.mix(0xFFD6DAEC, Ui.TEXT, Math.max(on, hv)), 1.02f, true);
+        Ui.text(g, m.name, px + 13, py + 12, Colors.mix(Ui.sheet(0xFFD6DAEC), Ui.TEXT, Math.max(on, hv)), 1.02f, true);
         float tx = px + 13 + Ui.width(m.name, 1.02f, true) + 7;
         tx += betaTag(g, m, tx, py + 10);
         if (m.bind != -1) tx += keyChip(g, m.bind, tx, py + 10) + 6;
@@ -948,7 +960,7 @@ public class ClickGui extends Screen {
         if (on > 0) Ui.rr(g, cx + 1.5f, y + 9, 3, PART - 18, 1.5f, Ui.fade(Ui.ACCENT, on), 0);
         boolean over = hot(x, y, w, PART);
         if (over) help = p.toggle().description;
-        Ui.text(g, p.toggle().name, cx + 14, y + 9, Colors.mix(0xFFD6DAEC, Ui.TEXT, on), 1.04f, true);
+        Ui.text(g, p.toggle().name, cx + 14, y + 9, Colors.mix(Ui.sheet(0xFFD6DAEC), Ui.TEXT, on), 1.04f, true);
         describe(g, p, p.toggle().description, over, cx + 14, y + 23, w - 230, Ui.FAINT, 0.76f);
         String info = runs ? p.module().info() : null;
         String state = switch (p.state()) {
@@ -998,7 +1010,7 @@ public class ClickGui extends Screen {
         boolean over = hot(x, y, w, SET - 2);
         float hv = anim(hover, key, over ? 1 : 0, 18);
         if (over && description != null && !description.isEmpty()) help = description;
-        if (hv > 0) Ui.rr(g, px, y + 1, w, SET - 2, 6, Ui.fade(0x10FFFFFF, hv), 0);
+        if (hv > 0) Ui.rr(g, px, y + 1, w, SET - 2, 6, Ui.fade(Ui.sheet(0x10FFFFFF), hv), 0);
     }
 
     private float settingList(GuiGraphics g, Module m, float x, float y, float w) {
@@ -1086,7 +1098,7 @@ public class ClickGui extends Screen {
             boolean moved = Math.abs(n.get() - n.defaultValue()) > 1e-9;
             if (moved) {
                 boolean ro = hot(right - 96, y + 11.5f, 28, 17);
-                Ui.rr(g, right - 96, y + 11.5f, 28, 17, 5, Colors.mix(Ui.FIELD, 0x40808CFF, ro ? 1 : 0), Ui.tone(0xFF262A52));
+                Ui.rr(g, right - 96, y + 11.5f, 28, 17, 5, Colors.mix(Ui.FIELD, Ui.sheet(0x40808CFF), ro ? 1 : 0), Ui.tone(0xFF262A52));
                 Ui.center(g, "reset", right - 82, y + 16.5f, ro ? Ui.TEXT : Ui.SUB, 0.72f, false);
                 spots.put("numreset:" + n.s.name, new float[] {right - 82, y + 20});
                 hit(right - 96, y + 11.5f, 28, 17, k -> n.reset());
@@ -1124,7 +1136,7 @@ public class ClickGui extends Screen {
 
     private void button(GuiGraphics g, Object key, String label, float x, float y, float w, Runnable run) {
         float hv = anim(misc, key, hot(x, y, w, 19) ? 1 : 0, 18);
-        Ui.rr(g, x, y, w, 19, 5, Colors.mix(Ui.FIELD, 0x40808CFF, hv), Ui.tone(0xFF262A52));
+        Ui.rr(g, x, y, w, 19, 5, Colors.mix(Ui.FIELD, Ui.sheet(0x40808CFF), hv), Ui.tone(0xFF262A52));
         Ui.center(g, label, x + w / 2, y + 6, Ui.TEXT, 0.85f, false);
         hit(x, y, w, 19, k -> run.run());
     }
@@ -1259,17 +1271,20 @@ public class ClickGui extends Screen {
 
     /** Headline, the count or the last answer under it, and the "Save current as..." box where the search pill sits elsewhere. */
     private void configsHeader(GuiGraphics g, float x, float y, float w) {
+        float ox = x;
+        x += Ui.lead(g, "configs", x, y + 40, 46);
         headline(g, "Configs", "", x, y + 20);
         List<Profiles.Info> l = Profiles.list();
         boolean fresh = cfgMsg != null && System.currentTimeMillis() - cfgMsgAt < 5000;
         String line = fresh ? cfgMsg : l.size() + (l.size() == 1 ? " config" : " configs")
                 + (Profiles.active().isEmpty() ? "" : "  ·  active: " + Profiles.active() + (Profiles.edited() ? " (edited)" : ""));
-        Ui.text(g, Ui.fit(line, w - 290, 0.84f), x + 1, y + 52, fresh ? (cfgMsgBad ? Ui.YELLOW : Ui.TITLE) : Ui.FAINT, 0.84f, false);
+        Ui.text(g, Ui.fit(line, w - 290 - (x - ox), 0.84f), x + 1, y + 52, fresh ? (cfgMsgBad ? Ui.YELLOW : Ui.TITLE) : Ui.FAINT, 0.84f, false);
+        x = ox;
 
         float sw = 260, sx = x + w - sw, sy = y + 23;
         boolean typing = !cfgName.isEmpty() && cfgRename == null;
         float focus = anim(misc, "cfgBox", typing ? 1 : 0, 16);
-        Ui.rr(g, sx, sy, sw, 28, 14, 0x40101522, Colors.mix(Ui.tone(0xFF262A52), Ui.ACCENT, focus));
+        Ui.rr(g, sx, sy, sw, 28, 14, Ui.sheet(0x40101522), Colors.mix(Ui.tone(0xFF262A52), Ui.ACCENT, focus));
         int pc = Colors.mix(Ui.FAINT, Ui.TEXT, focus);
         Ui.rect(g, sx + 12, sy + 13.3f, 11, 1.4f, pc);
         Ui.rect(g, sx + 16.8f, sy + 8.5f, 1.4f, 11, pc);
@@ -1473,7 +1488,7 @@ public class ClickGui extends Screen {
             spots.put("cfg:renbox:" + i.key(), new float[] {tx - 6 + fw / 2, py + 17});
             tx += fw + 4;
         } else {
-            Ui.text(g, Ui.fit(i.name(), textR - tx - 60, 1.12f), tx, py + 12, Colors.mix(0xFFD6DAEC, Ui.TEXT, Math.max(on, hv)), 1.12f, true);
+            Ui.text(g, Ui.fit(i.name(), textR - tx - 60, 1.12f), tx, py + 12, Colors.mix(Ui.sheet(0xFFD6DAEC), Ui.TEXT, Math.max(on, hv)), 1.12f, true);
             tx += Math.min(Ui.width(i.name(), 1.12f, true), textR - tx - 60) + 8;
         }
         if (active || i.broken()) {
@@ -1497,7 +1512,7 @@ public class ClickGui extends Screen {
         float w = Math.max(54, Ui.width(label, 0.8f, false) + 18), x = right - w;
         float hv = anim(misc, key, hot(x, y, w, 19) ? 1 : 0, 18);
         int line = warn != 0 ? Ui.fade(warn, 0.8f) : Colors.mix(Ui.tone(0xFF262A52), Ui.tone(0xFF3B3786), hv);
-        Ui.rr(g, x, y, w, 19, 9.5f, Colors.mix(Ui.FIELD, warn != 0 ? Ui.fade(warn, 0.3f) : 0x40808CFF, warn != 0 ? 1 : hv), line);
+        Ui.rr(g, x, y, w, 19, 9.5f, Colors.mix(Ui.FIELD, warn != 0 ? Ui.fade(warn, 0.3f) : Ui.sheet(0x40808CFF), warn != 0 ? 1 : hv), line);
         Ui.center(g, label, x + w / 2, y + 6, warn != 0 ? warn : Colors.mix(Ui.SUB, Ui.TEXT, hv), 0.8f, false);
         spots.put(key, new float[] {x + w / 2, y + 9.5f});
         hit(x, y, w, 19, b -> run.run());

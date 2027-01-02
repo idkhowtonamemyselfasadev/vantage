@@ -7,7 +7,7 @@
   "license": "GPL-3.0-or-later",
   "environment": "client",
   "entrypoints": {
-    "fabric-client-gametest": ["dev.vantage.rig.ReleaseRig", "dev.vantage.rig.CombatRig"]
+    "fabric-client-gametest": ["dev.vantage.rig.ReleaseRig", "dev.vantage.rig.CombatRig", "dev.vantage.rig.PaperRig"]
   },
   "depends": {
     "vantage": "*",

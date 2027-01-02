@@ -2,6 +2,7 @@ package dev.vantage.gui;
 
 import dev.vantage.core.Config;
 import dev.vantage.core.Hud;
+import dev.vantage.core.Theme;
 import dev.vantage.core.Ui;
 import dev.vantage.core.hud.HudElements;
 import dev.vantage.core.util.Colors;
@@ -32,7 +33,7 @@ public class HudEditScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x30050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x30050817));
     }
 
     private float bx() { return Ui.W() / 2 - BW - 6; }
@@ -50,11 +51,11 @@ public class HudEditScreen extends Screen {
             String tag = HudElements.title(sl.id()) + (pinned ? "" : "  ·  corner");
             float tw = Ui.width(tag, 0.78f, false) + 10;
             float tx = Math.max(0, Math.min(Ui.W() - tw, sl.x())), ty = sl.y() - 14 < 0 ? sl.y() + sl.h() + 3 : sl.y() - 14;
-            Ui.rr(g, tx, ty, tw, 12, 4, hot ? Ui.ACCENT : 0xE0131230, 0);
-            Ui.text(g, tag, tx + 5, ty + 2, Ui.TEXT, 0.78f, false);
+            Ui.rr(g, tx, ty, tw, 12, 4, hot ? Ui.ACCENT : Ui.sheet(0xE0131230), 0);
+            Ui.text(g, tag, tx + 5, ty + 2, hot ? Ui.ON_ACCENT : Ui.TEXT, 0.78f, false);
         }
         String hint = "Drag a panel to move it  ·  right click sends it back to its corner  ·  modules that are off don't show";
-        Ui.center(g, hint, Ui.W() / 2, Ui.H() - 60, Ui.SUB, 0.86f, false);
+        Ui.worldText(g, hint, (Ui.W() - Ui.width(hint, 0.86f, false)) / 2, Ui.H() - 60, Theme.TEXT_DIM, 0.86f, false);
         button(g, "Reset", bx(), by(), fx, fy, false);
         button(g, "Done", bx() + BW + 12, by(), fx, fy, true);
         Ui.end(g);
@@ -63,7 +64,7 @@ public class HudEditScreen extends Screen {
     private void button(GuiGraphics g, String label, float x, float y, float fx, float fy, boolean primary) {
         boolean hot = fx >= x && fx < x + BW && fy >= y && fy < y + BH;
         Ui.rr(g, x, y, BW, BH, 8, primary ? Colors.mix(Ui.ACCENT, 0xFFFFFFFF, hot ? 0.15f : 0) : Colors.mix(Ui.SELECT, 0xFFFFFFFF, hot ? 0.1f : 0), primary ? 0 : Ui.WIN_LINE);
-        Ui.center(g, label, x + BW / 2, y + (BH - 9) / 2, Ui.TEXT, 1f, true);
+        Ui.center(g, label, x + BW / 2, y + (BH - 9) / 2, primary ? Ui.ON_ACCENT : Ui.TEXT, 1f, true);
     }
 
     @Override

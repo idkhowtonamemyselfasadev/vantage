@@ -598,7 +598,7 @@ public class BlockEsp extends Search {
         Ui.text(g, "Block ESP", x + 9, y + 7, Ui.TITLE, 1.1f, false);
         String near = sorted.size() + (sorted.size() == 1 ? " group" : " groups");
         float pw = Ui.width(near, 0.95f, false) + 12;
-        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, 0x30808CFF, 0);
+        Ui.rr(g, x + w - pw - 9, y + 6, pw, 16, 4, Ui.sheet(0x30808CFF), 0);
         Ui.text(g, near, x + w - pw - 3, y + 10, Ui.TITLE, 0.95f, false);
         for (int i = 0; i < rows; i++) {
             Group o = sorted.get(i);

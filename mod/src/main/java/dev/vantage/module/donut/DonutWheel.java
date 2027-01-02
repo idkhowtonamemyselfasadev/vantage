@@ -107,7 +107,7 @@ public class DonutWheel extends Module {
         if (rtpRegion != null) {
             int i = java.util.Arrays.asList(DonutRegions.REGIONS).indexOf(rtpRegion);
             float pw = Ui.width(rtpRegion, 0.9f, false) + 10;
-            Ui.rr(g, x + w - pw - 8, y + 6, pw, 16, 4, 0x30FFFFFF, 0);
+            Ui.rr(g, x + w - pw - 8, y + 6, pw, 16, 4, Ui.sheet(0x30FFFFFF), 0);
             Ui.text(g, rtpRegion, x + w - pw - 3, y + 10, i >= 0 ? DonutRegions.COLORS[i] : Ui.TEXT, 0.9f, false);
         }
         Ui.text(g, "Waiting for RTP", x + 10, y + 38, Ui.TEXT, 1.1f, false);

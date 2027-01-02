@@ -66,7 +66,7 @@ public class TermsScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         if (parent != null) parent.render(g, -1, -1, delta);
-        g.fill(0, 0, width, height, 0xB0050817);
+        g.fill(0, 0, width, height, Ui.sheet(0xB0050817));
     }
 
     @Override
@@ -119,7 +119,7 @@ public class TermsScreen extends Screen {
         boolean hot = fx >= x && fx < x + BW && fy >= y && fy < y + BH;
         int bg = primary ? Colors.mix(Ui.ACCENT, 0xFFFFFFFF, hot ? 0.15f : 0) : Colors.mix(Ui.SELECT, 0xFFFFFFFF, hot ? 0.1f : 0);
         Ui.rr(g, x, y, BW, BH, 8, bg, primary ? 0 : Ui.WIN_LINE);
-        Ui.center(g, label, x + BW / 2, y + (BH - 9) / 2, Ui.TEXT, 1f, true);
+        Ui.center(g, label, x + BW / 2, y + (BH - 9) / 2, primary ? Ui.ON_ACCENT : Ui.TEXT, 1f, true);
     }
 
     private boolean in(float fx, float fy, float x) {

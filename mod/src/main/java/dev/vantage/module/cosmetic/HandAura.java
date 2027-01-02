@@ -8,7 +8,7 @@ import dev.vantage.core.Category;
 import dev.vantage.core.Module;
 import dev.vantage.core.Modules;
 import dev.vantage.core.Perf;
-import dev.vantage.core.Ui;
+import dev.vantage.core.Theme;
 import dev.vantage.core.Vantage;
 import dev.vantage.render.PostPass;
 import dev.vantage.setting.BoolSetting;
@@ -89,7 +89,7 @@ public class HandAura extends Module {
             BLUR.run(blurB.getColorTextureView(), FilterMode.LINEAR, u -> u.putVec2(0, 1).putFloat(step).putFloat(0), blurA.getColorTextureView());
             BLUR.run(blurA.getColorTextureView(), FilterMode.LINEAR, u -> u.putVec2(1, 0).putFloat(step * 3).putFloat(0), blurB.getColorTextureView());
             BLUR.run(blurB.getColorTextureView(), FilterMode.LINEAR, u -> u.putVec2(0, 1).putFloat(step * 3).putFloat(0), blurA.getColorTextureView());
-            int c = m.colourMode.is("Theme") ? Ui.ACCENT : m.colour.argb();
+            int c = m.colourMode.is("Theme") ? Theme.accent() : m.colour.argb();
             float time = (System.nanoTime() - START) / 1e9f;
             GLOW.run(main.getColorTextureView(), FilterMode.LINEAR, u -> u
                     .putVec4((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 1f)

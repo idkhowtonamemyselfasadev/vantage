@@ -127,7 +127,7 @@ public class VantageServersScreen extends Screen implements VantageScreen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
         if (minecraft.level == null) renderPanorama(g, delta);
-        g.fill(0, 0, width, height, 0x66050817);
+        g.fill(0, 0, width, height, Ui.sheet(0x66050817));
     }
 
     @Override
@@ -135,7 +135,7 @@ public class VantageServersScreen extends Screen implements VantageScreen {
         kit.begin(g, mx, my);
         Ui.alpha = Ui.ease(Math.min(1f, (System.currentTimeMillis() - opened) / 280f));
         int n = servers.size();
-        kit.window(g, "Multiplayer", n == 0 ? "No servers saved yet" : n + " servers");
+        kit.window(g, "friends", "Multiplayer", n == 0 ? "No servers saved yet" : n + " servers");
         float x = kit.x0(), y = kit.y0();
         float lw = MenuKit.W() - 2 * MenuKit.PAD - 220, lx = x + MenuKit.PAD, ly = y + 92;
         int vis = visible();

@@ -368,7 +368,7 @@ public final class Presence {
 
     /** The mark as text, for anywhere a Component is drawn: the badge glyph in the badge font, in the accent colour. */
     public static MutableComponent mark() {
-        return Component.literal("\uE000 ").withStyle(s -> s.withFont(new FontDescription.Resource(BADGE_FONT)).withColor(Ui.ACCENT & 0xFFFFFF));
+        return Component.literal("\uE000 ").withStyle(s -> s.withFont(new FontDescription.Resource(BADGE_FONT)).withColor(Theme.accent() & 0xFFFFFF));
     }
 
     /** The name with the mark in front when this player runs Vantage, else the name untouched. */
